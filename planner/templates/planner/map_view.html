@@ -324,5 +324,7 @@
 {% endblock %}
 
 {% block extra_js %}
+<!-- Load Google Maps API -->
+<script async defer src="https://maps.googleapis.com/maps/api/js?key={{ GOOGLE_MAPS_API_KEY }}&libraries=places,geometry&callback=initMapView"></script>
 <script src="{% static 'planner/js/map_view.js' %}"></script>
 {% endblock %}

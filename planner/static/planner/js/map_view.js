@@ -9,8 +9,6 @@ class MapView {
         this.stops = [];
         this.selectedIndex = -1;
         this.routeLegs = [];
-        
-        this.init();
     }
     
     async init() {
@@ -519,7 +517,16 @@ function loadGoogleMapsAPI() {
     document.head.appendChild(script);
 }
 
-// Initialize when page loads
+// Global callback function for Google Maps API
+function initMapView() {
+    const mapView = new MapView();
+    mapView.init();
+}
+
+// Initialize when page loads (fallback)
 document.addEventListener('DOMContentLoaded', () => {
-    loadGoogleMapsAPI();
+    // If Google Maps API is already loaded, initialize immediately
+    if (typeof google !== 'undefined' && google.maps) {
+        initMapView();
+    }
 });
