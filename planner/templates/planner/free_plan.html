@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Free Plan - TravelBuddy{% endblock %}
+
+{% block content %}
+<main id="main-content">
+  <!-- Hero Section with Sightseeing Background -->
+  <section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden world-section">
+    <!-- Sightseeing Background -->
+    <div class="absolute inset-0 z-0">
+      <!-- Background image is handled by CSS -->
+    </div>
+
+    <!-- Hero Content -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div class="animate-fade-in-up">
+        <!-- Main Heading -->
+        <h1 class="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">
+          Free
+          <span class="bg-gradient-to-r from-primary-600 to-accent-600 bg-clip-text text-transparent">
+            Plan
+          </span>
+        </h1>
+
+        <!-- Subheading -->
+        <p class="text-xl md:text-2xl text-gray-200 mb-8 max-w-3xl mx-auto leading-relaxed">
+          Start planning your trip with our free lightweight planner for quick trips.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Form Section -->
+  <section class="py-20 bg-gradient-to-br from-gray-50 to-primary-50 world-section">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+          Plan Your Trip
+        </h2>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+          Fill in the details below to generate your personalized itinerary.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-8 shadow-xl world-card">
+        <form method="post" class="space-y-6">
+          {% csrf_token %}
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Origin</label>
+              {{ form.origin }}
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Destination</label>
+              {{ form.destination }}
+            </div>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Start Date</label>
+              {{ form.start_date }}
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">End Date</label>
+              {{ form.end_date }}
+            </div>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Extra Instructions (Optional)</label>
+            {{ form.user_instructions }}
+          </div>
+          
+          {% if form.non_field_errors %}
+            <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+              {{ form.non_field_errors }}
+            </div>
+          {% endif %}
+          
+          <div class="text-center">
+            <button type="submit" 
+                    class="bg-gradient-to-r from-primary-500 to-primary-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:from-primary-600 hover:to-primary-700 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-2xl">
+              Generate My Plan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}

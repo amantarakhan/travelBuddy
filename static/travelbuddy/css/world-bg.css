@@ -1,0 +1,57 @@
+:root{
+  --g25:#f1fcf4; --g50:#e6f8ec; --g100:#d1f2df;
+  --g200:#aee7c6; --g300:#85dba9; --g400:#5bcd8b;
+  --g500:#2fbf6d; --g600:#20a158; --g700:#1a8148;
+  --g800:#15663a; --g900:#0d4025;
+}
+
+/* Performance-optimized sightseeing background */
+body.world-bg{
+  background-color: var(--g50);
+  background-attachment: scroll; /* No fixed backgrounds for performance */
+}
+
+/* Hero section with sightseeing background */
+#hero {
+  background-image: 
+    linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.1)),
+    url("/static/travelbuddy/img/hero-sightseeing@1x.webp");
+  background-size: cover;
+  background-position: center;
+  background-attachment: scroll; /* No fixed for performance */
+  background-repeat: no-repeat;
+}
+
+/* High DPI support */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 2dppx) {
+  #hero {
+    background-image: 
+      linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.1)),
+      url("/static/travelbuddy/img/hero-sightseeing@2x.webp");
+  }
+}
+
+/* Content readability helpers - no global opacity changes */
+.world-section{ 
+  position: relative; 
+  z-index: 1; 
+}
+
+.world-card{
+  backdrop-filter: blur(6px);
+  background: rgba(255,255,255,0.78);
+  border: 1px solid rgba(16,185,129,0.12);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.07);
+}
+
+/* Remove all global animations that could cause lag */
+body, main, #hero, .world-bg {
+  /* No opacity animations on these elements */
+}
+
+/* iOS safe - ensure no fixed backgrounds */
+@supports (-webkit-touch-callout: none){
+  body.world-bg, #hero { 
+    background-attachment: scroll; 
+  }
+}

@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ itinerary.destination }} Itinerary - TravelBuddy{% endblock %}
+
+{% block content %}
+<main id="main-content">
+  <!-- Hero Section with Sightseeing Background -->
+  <section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden world-section">
+    <!-- Sightseeing Background -->
+    <div class="absolute inset-0 z-0">
+      <!-- Background image is handled by CSS -->
+    </div>
+
+    <!-- Hero Content -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div class="animate-fade-in-up">
+        <!-- Main Heading -->
+        <h1 class="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">
+          Your
+          <span class="bg-gradient-to-r from-primary-600 to-accent-600 bg-clip-text text-transparent">
+            {{ itinerary.destination }}
+          </span>
+          Itinerary
+        </h1>
+
+        <!-- Subheading -->
+        <p class="text-xl md:text-2xl text-gray-200 mb-8 max-w-3xl mx-auto leading-relaxed">
+          Your personalized travel plan is ready! Explore each day's activities and make the most of your adventure.
+        </p>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+          <button onclick="generateMap()" 
+                  class="group bg-gradient-to-r from-accent-500 to-accent-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:from-accent-600 hover:to-accent-700 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-2xl"
+                  aria-label="Generate Interactive Map">
+            <span class="flex items-center">
+              Generate Interactive Map
+              <svg class="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+              </svg>
+            </span>
+          </button>
+          
+          <a href="{% url 'planner:home' %}" 
+             class="group bg-white/20 backdrop-blur-sm text-white px-8 py-4 rounded-full font-semibold text-lg border border-white/30 hover:bg-white/30 hover:shadow-lg transform hover:scale-105 transition-all duration-300"
+             aria-label="Back to Home">
+            <span class="flex items-center">
+              Back to Home
+              <svg class="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+              </svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Itinerary Content Section -->
+  <section class="py-20 bg-gradient-to-br from-gray-50 to-primary-50 world-section">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+          Your {{ itinerary.destination }} Adventure
+        </h2>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+          A day-by-day breakdown of your personalized travel experience.
+        </p>
+      </div>
+
+      <!-- Itinerary Days -->
+      <div class="space-y-12">
+        {% for day in itinerary.days %}
+          <div class="bg-white rounded-3xl p-8 shadow-xl world-card">
+            <div class="flex items-center mb-8">
+              <div class="w-16 h-16 bg-gradient-to-r from-primary-500 to-accent-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mr-6">
+                {{ day.day }}
+              </div>
+              <div>
+                <h3 class="text-3xl font-bold text-gray-900">Day {{ day.day }}</h3>
+                <p class="text-gray-600">Your adventure continues</p>
+              </div>
+            </div>
+
+            <div class="space-y-6">
+              {% for item in day.items %}
+                <div class="bg-gray-50 rounded-2xl p-6 hover:shadow-lg transition-all duration-300">
+                  <div class="flex items-start space-x-4">
+                    <div class="flex-shrink-0">
+                      <div class="w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                      </div>
+                    </div>
+                    <div class="flex-1">
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-lg font-semibold text-primary-600">{{ item.time }}</span>
+                        <span class="text-sm text-gray-500">Activity</span>
+                      </div>
+                      <h4 class="text-xl font-bold text-gray-900 mb-2">{{ item.place }}</h4>
+                      <p class="text-gray-600 leading-relaxed">{{ item.note }}</p>
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="mt-16 text-center">
+        <div class="bg-white rounded-3xl p-8 shadow-xl world-card">
+          <h3 class="text-2xl font-bold text-gray-900 mb-6">Need Changes?</h3>
+          <p class="text-gray-600 mb-8 max-w-2xl mx-auto">
+            You can edit your trip details or regenerate the itinerary with new preferences.
+          </p>
+          
+          <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            {% if trip.plan_type == 'FREE' %}
+              <a href="/plan/free/?origin={{ trip.origin }}&destination={{ trip.destination }}&start_date={{ trip.start_date }}&end_date={{ trip.end_date }}" 
+                 class="group bg-gradient-to-r from-primary-500 to-primary-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:from-primary-600 hover:to-primary-700 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-2xl"
+                 aria-label="Edit Trip Details">
+                <span class="flex items-center">
+                  Edit Trip
+                  <svg class="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                  </svg>
+                </span>
+              </a>
+            {% else %}
+              <a href="/plan/paid/" 
+                 class="group bg-gradient-to-r from-primary-500 to-primary-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:from-primary-600 hover:to-primary-700 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-2xl"
+                 aria-label="Edit Trip Details">
+                <span class="flex items-center">
+                  Edit Trip
+                  <svg class="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                  </svg>
+                </span>
+              </a>
+            {% endif %}
+            
+            <form method="post" class="inline">
+              {% csrf_token %}
+              <button type="submit" 
+                      class="group bg-gradient-to-r from-accent-500 to-accent-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:from-accent-600 hover:to-accent-700 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-2xl"
+                      aria-label="Regenerate Itinerary">
+                <span class="flex items-center">
+                  Regenerate
+                  <svg class="w-5 h-5 ml-2 group-hover:rotate-180 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                  </svg>
+                </span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Map generation function
+  function generateMap() {
+    // Show loading state
+    const button = event.target.closest('button');
+    const originalText = button.innerHTML;
+    button.innerHTML = '<span class="flex items-center"><svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Generating Map...</span>';
+    button.disabled = true;
+    
+    // Simulate map generation (replace with actual implementation)
+    setTimeout(() => {
+      // Show success message
+      const toast = document.createElement('div');
+      toast.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300';
+      toast.innerHTML = '<div class="flex items-center"><svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>Map generation started! You\'ll receive an email when ready.</div>';
+      document.body.appendChild(toast);
+      
+      // Animate toast in
+      setTimeout(() => {
+        toast.classList.remove('translate-x-full');
+      }, 100);
+      
+      // Remove toast after 5 seconds
+      setTimeout(() => {
+        toast.classList.add('translate-x-full');
+        setTimeout(() => {
+          document.body.removeChild(toast);
+        }, 300);
+      }, 5000);
+      
+      // Reset button
+      button.innerHTML = originalText;
+      button.disabled = false;
+    }, 2000);
+  }
+
+  // Page animations
+  document.addEventListener('DOMContentLoaded', function() {
+    // Hero content animations
+    gsap.timeline()
+      .from('#hero .animate-fade-in-up', {
+        duration: 1.2,
+        y: 60,
+        opacity: 0,
+        ease: 'power3.out',
+        stagger: 0.3
+      });
+    
+    // Itinerary cards animation on scroll
+    gsap.from('.world-card', {
+      scrollTrigger: {
+        trigger: '.world-section',
+        start: 'top 80%',
+        end: 'bottom 20%',
+        toggleActions: 'play none none reverse',
+        once: true
+      },
+      duration: 0.8,
+      y: 50,
+      opacity: 0,
+      ease: 'power3.out',
+      stagger: 0.1
+    });
+  });
+</script>
+{% endblock %}

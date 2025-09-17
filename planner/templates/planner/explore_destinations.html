@@ -1,0 +1,368 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Explore Destinations - TravelBuddy{% endblock %}
+
+{% block content %}
+<main id="main-content">
+<!-- CSRF Token for AJAX calls -->
+{% csrf_token %}
+  <!-- Hero Section -->
+  <section class="relative py-20 bg-gradient-to-br from-primary-600 via-primary-700 to-accent-600 text-white world-section">
+    <div class="absolute inset-0 bg-black/20"></div>
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h1 class="text-4xl md:text-6xl font-bold mb-6">
+        Explore Amazing Destinations
+      </h1>
+      <p class="text-xl md:text-2xl text-gray-200 mb-8 max-w-3xl mx-auto">
+        Discover incredible places around the world and add them to your travel plan
+      </p>
+    </div>
+  </section>
+
+  <!-- Filters Section -->
+  <section class="py-12 bg-white border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap gap-4 items-center justify-between">
+        <!-- Search -->
+        <div class="flex-1 min-w-64">
+          <input type="text" 
+                 id="search-input"
+                 placeholder="Search destinations..." 
+                 class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                 value="{{ filters.search }}">
+        </div>
+
+        <!-- Filters -->
+        <div class="flex flex-wrap gap-4">
+          <select id="continent-filter" class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+            <option value="">All Continents</option>
+            <option value="europe" {% if filters.continent == 'europe' %}selected{% endif %}>Europe</option>
+            <option value="asia" {% if filters.continent == 'asia' %}selected{% endif %}>Asia</option>
+            <option value="north-america" {% if filters.continent == 'north-america' %}selected{% endif %}>North America</option>
+            <option value="south-america" {% if filters.continent == 'south-america' %}selected{% endif %}>South America</option>
+            <option value="africa" {% if filters.continent == 'africa' %}selected{% endif %}>Africa</option>
+            <option value="oceania" {% if filters.continent == 'oceania' %}selected{% endif %}>Oceania</option>
+          </select>
+
+          <select id="budget-filter" class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+            <option value="">Any Budget</option>
+            <option value="budget" {% if filters.budget == 'budget' %}selected{% endif %}>Budget ($)</option>
+            <option value="moderate" {% if filters.budget == 'moderate' %}selected{% endif %}>Moderate ($$)</option>
+            <option value="luxury" {% if filters.budget == 'luxury' %}selected{% endif %}>Luxury ($$$)</option>
+          </select>
+
+          <select id="interests-filter" class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+            <option value="">All Interests</option>
+            <option value="nature" {% if filters.interests == 'nature' %}selected{% endif %}>Nature</option>
+            <option value="history" {% if filters.interests == 'history' %}selected{% endif %}>History</option>
+            <option value="food" {% if filters.interests == 'food' %}selected{% endif %}>Food</option>
+            <option value="nightlife" {% if filters.interests == 'nightlife' %}selected{% endif %}>Nightlife</option>
+            <option value="family" {% if filters.interests == 'family' %}selected{% endif %}>Family</option>
+          </select>
+
+          <select id="rating-filter" class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+            <option value="">Any Rating</option>
+            <option value="4" {% if filters.rating == '4' %}selected{% endif %}>4+ Stars</option>
+            <option value="4.5" {% if filters.rating == '4.5' %}selected{% endif %}>4.5+ Stars</option>
+          </select>
+
+          <button id="apply-filters" 
+                  class="px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors duration-300 font-semibold">
+            Apply Filters
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Destinations Grid -->
+  <section class="py-16 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Loading State -->
+      <div id="loading-state" class="hidden text-center py-12">
+        <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+        <p class="mt-4 text-gray-600">Loading destinations...</p>
+      </div>
+
+      <!-- Error State -->
+      <div id="error-state" class="hidden text-center py-12">
+        <div class="text-red-500 mb-4">
+          <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-2">Unable to load destinations</h3>
+        <p class="text-gray-600 mb-4">Please try again or check your connection</p>
+        <button id="retry-loading" class="px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors duration-300">
+          Try Again
+        </button>
+      </div>
+
+      <!-- Destinations Grid -->
+      <div id="destinations-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {% for destination in destinations %}
+        <div class="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 world-card destination-card" 
+             data-name="{{ destination.name|lower }}" 
+             data-city="{{ destination.city|lower }}" 
+             data-country="{{ destination.country|lower }}"
+             data-tags="{{ destination.tags|join:','|lower }}"
+             data-rating="{{ destination.rating }}"
+             data-price="{{ destination.price_level }}">
+          <!-- Image -->
+          <div class="relative h-48 rounded-t-2xl overflow-hidden">
+            <img src="{{ destination.image_url }}" 
+                 alt="{{ destination.name }}" 
+                 class="w-full h-full object-cover"
+                 loading="lazy">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+            
+            <!-- Rating -->
+            <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm rounded-full px-3 py-1 flex items-center">
+              <svg class="w-4 h-4 text-yellow-500 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+              </svg>
+              <span class="text-sm font-semibold text-gray-900">{{ destination.rating }}</span>
+            </div>
+
+            <!-- Price Level -->
+            <div class="absolute bottom-4 left-4">
+              <span class="bg-white/90 backdrop-blur-sm rounded-full px-3 py-1 text-sm font-semibold text-gray-900">
+                {% if destination.price_level == 1 %}${% elif destination.price_level == 2 %}$${% elif destination.price_level == 3 %}$$${% else %}$$$${% endif %}
+              </span>
+            </div>
+          </div>
+
+          <!-- Content -->
+          <div class="p-6">
+            <h3 class="text-xl font-bold text-gray-900 mb-2">{{ destination.name }}</h3>
+            <p class="text-gray-600 mb-4">{{ destination.city }}, {{ destination.country }}</p>
+            
+            <!-- Tags -->
+            <div class="flex flex-wrap gap-2 mb-4">
+              {% for tag in destination.tags %}
+              <span class="px-2 py-1 bg-primary-100 text-primary-700 text-xs rounded-full">{{ tag|title }}</span>
+              {% endfor %}
+            </div>
+
+            <!-- Actions -->
+            <div class="flex gap-3">
+              <button class="add-to-plan-btn flex-1 bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700 transition-colors duration-300 font-semibold flex items-center justify-center"
+                      data-place-id="{{ destination.name|slugify }}"
+                      data-name="{{ destination.name }}"
+                      data-lat="{{ destination.lat }}"
+                      data-lon="{{ destination.lon }}">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                Add to Plan
+              </button>
+              <a href="https://www.google.com/maps?q={{ destination.lat }},{{ destination.lon }}" 
+                 target="_blank"
+                 class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors duration-300 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden text-center py-12">
+        <div class="text-gray-400 mb-4">
+          <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-2">No destinations found</h3>
+        <p class="text-gray-600">Try adjusting your filters or search terms</p>
+      </div>
+
+      <!-- Back to Home -->
+      <div class="text-center mt-12">
+        <a href="{% url 'planner:home' %}" 
+           class="inline-flex items-center text-gray-600 hover:text-primary-600 transition-colors duration-300">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+          </svg>
+          Back to Home
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Toast Notification -->
+<div id="toast" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 z-50">
+  <div class="flex items-center">
+    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+    </svg>
+    <span id="toast-message">Added to plan!</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const searchInput = document.getElementById('search-input');
+  const continentFilter = document.getElementById('continent-filter');
+  const budgetFilter = document.getElementById('budget-filter');
+  const interestsFilter = document.getElementById('interests-filter');
+  const ratingFilter = document.getElementById('rating-filter');
+  const applyFiltersBtn = document.getElementById('apply-filters');
+  const destinationsGrid = document.getElementById('destinations-grid');
+  const loadingState = document.getElementById('loading-state');
+  const errorState = document.getElementById('error-state');
+  const emptyState = document.getElementById('empty-state');
+  const retryBtn = document.getElementById('retry-loading');
+  const toast = document.getElementById('toast');
+  const toastMessage = document.getElementById('toast-message');
+
+  // Filter functionality
+  function applyFilters() {
+    const searchTerm = searchInput.value.toLowerCase();
+    const continent = continentFilter.value;
+    const budget = budgetFilter.value;
+    const interests = interestsFilter.value;
+    const rating = ratingFilter.value;
+
+    const cards = document.querySelectorAll('.destination-card');
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+      const name = card.dataset.name;
+      const city = card.dataset.city;
+      const country = card.dataset.country;
+      const tags = card.dataset.tags;
+      const cardRating = parseFloat(card.dataset.rating);
+      const cardPrice = parseInt(card.dataset.price);
+
+      let show = true;
+
+      // Search filter
+      if (searchTerm && !name.includes(searchTerm) && !city.includes(searchTerm) && !country.includes(searchTerm)) {
+        show = false;
+      }
+
+      // Rating filter
+      if (rating && cardRating < parseFloat(rating)) {
+        show = false;
+      }
+
+      // Budget filter
+      if (budget === 'budget' && cardPrice > 2) {
+        show = false;
+      } else if (budget === 'moderate' && (cardPrice < 2 || cardPrice > 3)) {
+        show = false;
+      } else if (budget === 'luxury' && cardPrice < 3) {
+        show = false;
+      }
+
+      // Interests filter
+      if (interests && !tags.includes(interests)) {
+        show = false;
+      }
+
+      if (show) {
+        card.style.display = 'block';
+        visibleCount++;
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    // Show empty state if no results
+    if (visibleCount === 0) {
+      destinationsGrid.style.display = 'none';
+      emptyState.classList.remove('hidden');
+    } else {
+      destinationsGrid.style.display = 'grid';
+      emptyState.classList.add('hidden');
+    }
+  }
+
+  // Event listeners
+  applyFiltersBtn.addEventListener('click', applyFilters);
+  searchInput.addEventListener('input', applyFilters);
+  continentFilter.addEventListener('change', applyFilters);
+  budgetFilter.addEventListener('change', applyFilters);
+  interestsFilter.addEventListener('change', applyFilters);
+  ratingFilter.addEventListener('change', applyFilters);
+
+  // Add to plan functionality
+  document.querySelectorAll('.add-to-plan-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const placeId = this.dataset.placeId;
+      const name = this.dataset.name;
+      const lat = this.dataset.lat;
+      const lon = this.dataset.lon;
+
+      // Show loading state
+      this.disabled = true;
+      this.innerHTML = '<svg class="w-4 h-4 mr-2 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>Adding...';
+
+      // Send to server
+      fetch('{% url "planner:add_to_plan" %}', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify({
+          place_id: placeId,
+          name: name,
+          lat: lat,
+          lon: lon
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.status === 'success') {
+          // Show success toast
+          toastMessage.textContent = data.message;
+          toast.classList.remove('translate-x-full');
+          setTimeout(() => {
+            toast.classList.add('translate-x-full');
+          }, 3000);
+
+          // Update button
+          this.innerHTML = '<svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>Added!';
+          this.classList.remove('bg-primary-600', 'hover:bg-primary-700');
+          this.classList.add('bg-green-600', 'hover:bg-green-700');
+        } else {
+          throw new Error(data.message);
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        toastMessage.textContent = 'Error adding to plan. Please try again.';
+        toast.classList.remove('translate-x-full');
+        setTimeout(() => {
+          toast.classList.add('translate-x-full');
+        }, 3000);
+
+        // Reset button
+        this.disabled = false;
+        this.innerHTML = '<svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>Add to Plan';
+      });
+    });
+  });
+
+  // Analytics tracking
+  document.querySelectorAll('.add-to-plan-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      console.log('Analytics Event: explore_add_to_plan');
+    });
+  });
+
+  // Initialize filters
+  applyFilters();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,377 @@
+from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
+from django.views.decorators.http import require_http_methods
+from django.http import JsonResponse
+from django.conf import settings
+from django.core.cache import cache
+import requests
+import json
+import os
+from .forms import FreePlanForm, PaidPlanForm, TravelerFormSet
+from .models import TripRequest, Itinerary
+from .services.ai import generate_itinerary
+
+
+def home(request):
+    return render(request, 'planner/home.html')
+
+
+def gallery(request):
+    return render(request, 'planner/gallery.html')
+
+
+def choose_plan(request):
+    return render(request, 'planner/choose_plan.html')
+
+
+@require_http_methods(["GET", "POST"])
+def free_plan(request):
+    if request.method == 'POST':
+        form = FreePlanForm(request.POST)
+        if form.is_valid():
+            trip: TripRequest = form.save(commit=False)
+            trip.plan_type = TripRequest.PLAN_FREE
+            trip.save()
+            user_instr = form.cleaned_data.get('user_instructions')
+            content = generate_itinerary(trip, user_instr)
+            Itinerary.objects.update_or_create(trip=trip, defaults={'content': content})
+            return redirect('planner:itinerary_detail', trip_id=trip.id)
+    else:
+        form = FreePlanForm()
+    return render(request, 'planner/free_plan.html', {'form': form})
+
+
+@require_http_methods(["GET", "POST"])
+def paid_plan(request):
+    if request.method == 'POST':
+        form = PaidPlanForm(request.POST)
+        dummy_trip = TripRequest(plan_type=TripRequest.PLAN_PAID)  # for formset binding
+        formset = TravelerFormSet(request.POST, instance=dummy_trip, prefix='trav')
+        if form.is_valid() and formset.is_valid():
+            trip: TripRequest = form.save(commit=False)
+            trip.plan_type = TripRequest.PLAN_PAID
+            trip.save()
+            # save travelers against real trip
+            formset.instance = trip
+            formset.save()
+            user_instr = form.cleaned_data.get('user_instructions')
+            content = generate_itinerary(trip, user_instr)
+            Itinerary.objects.update_or_create(trip=trip, defaults={'content': content})
+            return redirect('planner:itinerary_detail', trip_id=trip.id)
+    else:
+        form = PaidPlanForm()
+        formset = TravelerFormSet(instance=TripRequest(plan_type=TripRequest.PLAN_PAID), prefix='trav')
+    return render(request, 'planner/paid_plan.html', {'form': form, 'formset': formset})
+
+
+@require_http_methods(["GET", "POST"])
+def itinerary_detail(request, trip_id: int):
+    trip = get_object_or_404(TripRequest, pk=trip_id)
+    itinerary, _ = Itinerary.objects.get_or_create(trip=trip, defaults={'content': generate_itinerary(trip)})
+    if request.method == 'POST':
+        # Regenerate
+        itinerary.content = generate_itinerary(trip)
+        itinerary.save()
+        return redirect('planner:itinerary_detail', trip_id=trip.id)
+    return render(request, 'planner/itinerary_detail.html', {'trip': trip, 'itinerary': itinerary.content})
+
+
+# New navigation views
+
+def start_planning(request):
+    """Plan chooser page - Free vs Pro comparison"""
+    return render(request, 'planner/start_planning.html')
+
+def plan_wizard(request):
+    """Unified planner wizard that handles both free and pro plans"""
+    plan_type = request.GET.get('plan', 'free')
+    
+    # Store plan in session
+    request.session['selected_plan'] = plan_type
+    
+    if plan_type == 'free':
+        return redirect('planner:free_plan')
+    elif plan_type == 'pro':
+        return redirect('planner:paid_plan')
+    else:
+        # Default to free if invalid plan
+        request.session['selected_plan'] = 'free'
+        return redirect('planner:free_plan')
+
+def explore_destinations(request):
+    """Destinations explorer page with real API data"""
+    # Get API keys from environment
+    opentripmap_key = os.getenv('OPENTRIPMAP_API_KEY')
+    unsplash_key = os.getenv('UNSPLASH_ACCESS_KEY')
+    google_maps_key = os.getenv('GOOGLE_MAPS_API_KEY')
+    
+    # Get filters from request
+    continent = request.GET.get('continent', '')
+    budget = request.GET.get('budget', '')
+    interests = request.GET.get('interests', '')
+    rating = request.GET.get('rating', '')
+    search = request.GET.get('search', '')
+    
+    # Try to get cached data first
+    cache_key = f"destinations_{continent}_{budget}_{interests}_{rating}_{search}"
+    destinations = cache.get(cache_key)
+    
+    if not destinations:
+        destinations = get_destinations_from_api(
+            opentripmap_key, unsplash_key, google_maps_key,
+            continent, budget, interests, rating, search
+        )
+        # Cache for 30 minutes
+        cache.set(cache_key, destinations, 1800)
+    
+    context = {
+        'destinations': destinations,
+        'filters': {
+            'continent': continent,
+            'budget': budget,
+            'interests': interests,
+            'rating': rating,
+            'search': search,
+        },
+        'has_api_keys': bool(opentripmap_key),
+    }
+    
+    return render(request, 'planner/explore_destinations.html', context)
+
+def get_destinations_from_api(opentripmap_key, unsplash_key, google_maps_key, continent, budget, interests, rating, search):
+    """Fetch destinations from APIs with fallback to seed data"""
+    
+    # If no API keys, return seed data
+    if not opentripmap_key:
+        return get_seed_destinations()
+    
+    try:
+        # OpenTripMap API call
+        url = "https://api.opentripmap.com/0.1/en/places/geoname"
+        params = {
+            'name': search or 'Paris',  # Default search term
+            'apikey': opentripmap_key,
+            'limit': 20
+        }
+        
+        response = requests.get(url, params=params, timeout=10)
+        response.raise_for_status()
+        
+        data = response.json()
+        
+        # Process the data and add images
+        destinations = []
+        for place in data.get('features', [])[:12]:  # Limit to 12 results
+            dest = {
+                'name': place.get('properties', {}).get('name', 'Unknown'),
+                'city': place.get('properties', {}).get('city', 'Unknown'),
+                'country': place.get('properties', {}).get('country', 'Unknown'),
+                'lat': place.get('geometry', {}).get('coordinates', [0, 0])[1],
+                'lon': place.get('geometry', {}).get('coordinates', [0, 0])[0],
+                'rating': 4.2,  # Default rating
+                'price_level': 2,  # Default price level
+                'image_url': get_place_image(place.get('properties', {}).get('name', ''), unsplash_key),
+                'tags': ['attraction', 'sightseeing'],
+            }
+            destinations.append(dest)
+        
+        return destinations
+        
+    except Exception as e:
+        print(f"API Error: {e}")
+        return get_seed_destinations()
+
+def get_place_image(place_name, unsplash_key):
+    """Get image URL for a place from Unsplash or return default"""
+    if not unsplash_key:
+        return "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80"
+    
+    try:
+        url = "https://api.unsplash.com/search/photos"
+        params = {
+            'query': place_name,
+            'per_page': 1,
+            'orientation': 'landscape'
+        }
+        headers = {
+            'Authorization': f'Client-ID {unsplash_key}',
+            'User-Agent': 'TravelBuddy/1.0'
+        }
+        
+        response = requests.get(url, params=params, headers=headers, timeout=5)
+        response.raise_for_status()
+        
+        data = response.json()
+        if data.get('results'):
+            return data['results'][0]['urls']['regular']
+    except Exception as e:
+        print(f"Image API Error: {e}")
+    
+    return "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80"
+
+def get_seed_destinations():
+    """Fallback seed data when APIs are not available"""
+    return [
+        {
+            'name': 'Eiffel Tower',
+            'city': 'Paris',
+            'country': 'France',
+            'lat': 48.8584,
+            'lon': 2.2945,
+            'rating': 4.6,
+            'price_level': 3,
+            'image_url': 'https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+            'tags': ['landmark', 'architecture', 'romantic']
+        },
+        {
+            'name': 'Colosseum',
+            'city': 'Rome',
+            'country': 'Italy',
+            'lat': 41.8902,
+            'lon': 12.4922,
+            'rating': 4.5,
+            'price_level': 2,
+            'image_url': 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+            'tags': ['history', 'architecture', 'ancient']
+        },
+        {
+            'name': 'Senso-ji Temple',
+            'city': 'Tokyo',
+            'country': 'Japan',
+            'lat': 35.7148,
+            'lon': 139.7967,
+            'rating': 4.3,
+            'price_level': 1,
+            'image_url': 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+            'tags': ['temple', 'culture', 'spiritual']
+        },
+        {
+            'name': 'Machu Picchu',
+            'city': 'Cusco',
+            'country': 'Peru',
+            'lat': -13.1631,
+            'lon': -72.5450,
+            'rating': 4.8,
+            'price_level': 4,
+            'image_url': 'https://images.unsplash.com/photo-1526392060635-9d6019884377?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+            'tags': ['ancient', 'hiking', 'nature']
+        },
+        {
+            'name': 'Sagrada Familia',
+            'city': 'Barcelona',
+            'country': 'Spain',
+            'lat': 41.4036,
+            'lon': 2.1744,
+            'rating': 4.4,
+            'price_level': 3,
+            'image_url': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73c6e?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+            'tags': ['architecture', 'gothic', 'art']
+        },
+        {
+            'name': 'Golden Gate Bridge',
+            'city': 'San Francisco',
+            'country': 'USA',
+            'lat': 37.8199,
+            'lon': -122.4783,
+            'rating': 4.5,
+            'price_level': 2,
+            'image_url': 'https://images.unsplash.com/photo-1501594907352-04cda38ebc29?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+            'tags': ['bridge', 'landmark', 'scenic']
+        },
+        {
+            'name': 'Sydney Opera House',
+            'city': 'Sydney',
+            'country': 'Australia',
+            'lat': -33.8568,
+            'lon': 151.2153,
+            'rating': 4.6,
+            'price_level': 3,
+            'image_url': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+            'tags': ['architecture', 'performing-arts', 'harbor']
+        },
+        {
+            'name': 'Taj Mahal',
+            'city': 'Agra',
+            'country': 'India',
+            'lat': 27.1751,
+            'lon': 78.0421,
+            'rating': 4.7,
+            'price_level': 2,
+            'image_url': 'https://images.unsplash.com/photo-1564507592333-c60657eea523?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+            'tags': ['mausoleum', 'architecture', 'romantic']
+        },
+        {
+            'name': 'Christ the Redeemer',
+            'city': 'Rio de Janeiro',
+            'country': 'Brazil',
+            'lat': -22.9519,
+            'lon': -43.2105,
+            'rating': 4.5,
+            'price_level': 2,
+            'image_url': 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+            'tags': ['statue', 'religious', 'mountain']
+        },
+        {
+            'name': 'Big Ben',
+            'city': 'London',
+            'country': 'UK',
+            'lat': 51.4994,
+            'lon': -0.1245,
+            'rating': 4.3,
+            'price_level': 3,
+            'image_url': 'https://images.unsplash.com/photo-1513635269975-59663e0ac2ad?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+            'tags': ['clock-tower', 'landmark', 'gothic']
+        },
+        {
+            'name': 'Petra',
+            'city': 'Wadi Musa',
+            'country': 'Jordan',
+            'lat': 30.3285,
+            'lon': 35.4444,
+            'rating': 4.8,
+            'price_level': 3,
+            'image_url': 'https://images.unsplash.com/photo-1526392060635-9d6019884377?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+            'tags': ['ancient', 'archaeology', 'desert']
+        },
+        {
+            'name': 'Angkor Wat',
+            'city': 'Siem Reap',
+            'country': 'Cambodia',
+            'lat': 13.4125,
+            'lon': 103.8670,
+            'rating': 4.7,
+            'price_level': 2,
+            'image_url': 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+            'tags': ['temple', 'ancient', 'jungle']
+        }
+    ]
+
+def add_to_plan(request):
+    """Add a destination to the user's plan (stored in session)"""
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        place_id = data.get('place_id')
+        place_name = data.get('name')
+        place_lat = data.get('lat')
+        place_lon = data.get('lon')
+        
+        # Get existing plan from session
+        plan_items = request.session.get('plan_items', [])
+        
+        # Add new item
+        plan_items.append({
+            'id': place_id,
+            'name': place_name,
+            'lat': place_lat,
+            'lon': place_lon,
+            'added_at': str(request.session.get('_auth_user_id', 'anonymous'))
+        })
+        
+        # Store back in session
+        request.session['plan_items'] = plan_items
+        
+        return JsonResponse({'status': 'success', 'message': 'Added to plan!'})
+    
+    return JsonResponse({'status': 'error', 'message': 'Invalid request'})
+
+# Create your views here.
