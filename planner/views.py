@@ -437,4 +437,37 @@ def add_to_plan(request):
     
     return JsonResponse({'status': 'error', 'message': 'Invalid request'})
 
+
+def itinerary_map(request, trip_id):
+    """Interactive Google Maps view for itinerary with Street View and translation."""
+    trip = get_object_or_404(TripRequest, id=trip_id)
+    itinerary = get_object_or_404(Itinerary, trip=trip)
+    
+    # Extract all places with coordinates for the map
+    places = []
+    for day in itinerary.content.get('days', []):
+        for item in day.get('items', []):
+            if item.get('lat') and item.get('lng'):
+                places.append({
+                    'name': item.get('place_name', 'Unknown Place'),
+                    'lat': float(item.get('lat')),
+                    'lng': float(item.get('lng')),
+                    'description': item.get('description', ''),
+                    'time': item.get('time', ''),
+                    'category': item.get('category', ''),
+                    'address': item.get('address', ''),
+                    'neighborhood': item.get('neighborhood_or_city', ''),
+                    'price_range': item.get('price_range', ''),
+                    'website': item.get('website', '')
+                })
+    
+    context = {
+        'trip': trip,
+        'itinerary': itinerary.content,
+        'places': places,
+        'google_maps_api_key': 'AIzaSyC_HmzcuWbU7rqIzlgoksRo-7iK60y1xaQ'
+    }
+    
+    return render(request, 'planner/itinerary_map.html', context)
+
 # Create your views here.

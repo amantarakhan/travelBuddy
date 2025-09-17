@@ -11,6 +11,7 @@ urlpatterns = [
     path('plan/free/', views.free_plan, name='free_plan'),
     path('plan/paid/', views.paid_plan, name='paid_plan'),
     path('plan/<int:trip_id>/itinerary/', views.itinerary_detail, name='itinerary_detail'),
+    path('plan/<int:trip_id>/map/', views.itinerary_map, name='itinerary_map'),
     path('loading/', views.loading_itinerary, name='loading_itinerary'),
     # New navigation routes
     path('start/', views.start_planning, name='start_planning'),

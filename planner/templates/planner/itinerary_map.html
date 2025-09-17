@@ -1,0 +1,528 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Interactive Map - {{ trip.destination }} - TravelBuddy{% endblock %}
+
+{% block extra_css %}
+<style>
+    .map-container {
+        height: 100vh;
+        position: relative;
+    }
+    
+    .map-left {
+        width: 60%;
+        height: 100vh;
+        float: left;
+        position: relative;
+    }
+    
+    .map-right {
+        width: 40%;
+        height: 100vh;
+        float: right;
+        position: relative;
+        background: #f8f9fa;
+        border-left: 1px solid #dee2e6;
+    }
+    
+    #map {
+        width: 100%;
+        height: 100%;
+    }
+    
+    #streetview {
+        width: 100%;
+        height: 60%;
+        background: #e9ecef;
+    }
+    
+    .translation-panel {
+        height: 40%;
+        padding: 20px;
+        background: white;
+        border-top: 1px solid #dee2e6;
+        overflow-y: auto;
+    }
+    
+    .place-info {
+        padding: 20px;
+        background: white;
+        border-bottom: 1px solid #dee2e6;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+    
+    .place-info h3 {
+        margin: 0 0 10px 0;
+        color: #2c3e50;
+        font-size: 1.2em;
+    }
+    
+    .place-info p {
+        margin: 5px 0;
+        color: #6c757d;
+        font-size: 0.9em;
+    }
+    
+    .translation-input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        margin-bottom: 10px;
+    }
+    
+    .translation-output {
+        background: #f8f9fa;
+        padding: 10px;
+        border-radius: 5px;
+        min-height: 100px;
+        border: 1px solid #e9ecef;
+    }
+    
+    .language-selector {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+    
+    .language-selector select {
+        flex: 1;
+        padding: 8px;
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+    }
+    
+    .translation-buttons {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+    
+    .btn-translate {
+        background: #28a745;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 5px;
+        cursor: pointer;
+        flex: 1;
+    }
+    
+    .btn-voice {
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 5px;
+        cursor: pointer;
+        flex: 1;
+    }
+    
+    .btn-translate:hover, .btn-voice:hover {
+        opacity: 0.9;
+    }
+    
+    .route-info {
+        background: #e3f2fd;
+        padding: 15px;
+        margin: 10px 0;
+        border-radius: 5px;
+        border-left: 4px solid #2196f3;
+    }
+    
+    .route-info h4 {
+        margin: 0 0 10px 0;
+        color: #1976d2;
+    }
+    
+    .route-info p {
+        margin: 5px 0;
+        font-size: 0.9em;
+    }
+    
+    .marker-info {
+        background: white;
+        padding: 10px;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        max-width: 200px;
+    }
+    
+    .marker-info h4 {
+        margin: 0 0 5px 0;
+        color: #2c3e50;
+        font-size: 1em;
+    }
+    
+    .marker-info p {
+        margin: 0;
+        color: #6c757d;
+        font-size: 0.8em;
+    }
+    
+    .loading {
+        text-align: center;
+        padding: 20px;
+        color: #6c757d;
+    }
+    
+    .error {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 10px;
+        border-radius: 5px;
+        margin: 10px 0;
+    }
+    
+    @media (max-width: 768px) {
+        .map-left, .map-right {
+            width: 100%;
+            height: 50vh;
+            float: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="map-container">
+    <!-- Left Column: Google Map -->
+    <div class="map-left">
+        <div id="map"></div>
+    </div>
+    
+    <!-- Right Column: Street View + Translation -->
+    <div class="map-right">
+        <!-- Selected Place Info -->
+        <div class="place-info" id="place-info" style="display: none;">
+            <h3 id="place-name">Select a location</h3>
+            <p id="place-description"></p>
+            <p id="place-address"></p>
+            <p id="place-time"></p>
+        </div>
+        
+        <!-- Street View -->
+        <div id="streetview"></div>
+        
+        <!-- Translation Panel -->
+        <div class="translation-panel">
+            <h4 style="margin-top: 0; color: #2c3e50;">Translation Assistant</h4>
+            
+            <!-- Language Selection -->
+            <div class="language-selector">
+                <select id="source-lang">
+                    <option value="en">English</option>
+                    <option value="es">Spanish</option>
+                    <option value="fr">French</option>
+                    <option value="de">German</option>
+                    <option value="it">Italian</option>
+                    <option value="pt">Portuguese</option>
+                    <option value="ru">Russian</option>
+                    <option value="ja">Japanese</option>
+                    <option value="ko">Korean</option>
+                    <option value="zh">Chinese</option>
+                    <option value="ar">Arabic</option>
+                </select>
+                <select id="target-lang">
+                    <option value="es">Spanish</option>
+                    <option value="fr">French</option>
+                    <option value="de">German</option>
+                    <option value="it">Italian</option>
+                    <option value="pt">Portuguese</option>
+                    <option value="ru">Russian</option>
+                    <option value="ja">Japanese</option>
+                    <option value="ko">Korean</option>
+                    <option value="zh">Chinese</option>
+                    <option value="ar">Arabic</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+            
+            <!-- Translation Input -->
+            <textarea id="translation-input" class="translation-input" placeholder="Enter text to translate..." rows="3"></textarea>
+            
+            <!-- Translation Buttons -->
+            <div class="translation-buttons">
+                <button id="translate-btn" class="btn-translate">Translate</button>
+                <button id="voice-btn" class="btn-voice">Voice Input</button>
+            </div>
+            
+            <!-- Translation Output -->
+            <div id="translation-output" class="translation-output">
+                <p style="color: #6c757d; margin: 0;">Translation will appear here...</p>
+            </div>
+            
+            <!-- Route Information -->
+            <div class="route-info" id="route-info" style="display: none;">
+                <h4>Route Information</h4>
+                <p id="route-distance"></p>
+                <p id="route-duration"></p>
+                <p id="route-method"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden data for JavaScript -->
+<script>
+    window.tripData = {
+        places: {{ places|safe }},
+        destination: "{{ trip.destination }}",
+        startDate: "{{ trip.start_date|date:'Y-m-d' }}",
+        endDate: "{{ trip.end_date|date:'Y-m-d' }}",
+        googleMapsApiKey: "{{ google_maps_api_key }}"
+    };
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'planner/js/translation.js' %}"></script>
+<script>
+let map;
+let streetView;
+let markers = [];
+let polylines = [];
+let directionsService;
+let directionsRenderer;
+let selectedPlace = null;
+let translationManager;
+
+// Initialize the map when the page loads
+function initMap() {
+    // Initialize Google Maps
+    map = new google.maps.Map(document.getElementById('map'), {
+        zoom: 12,
+        center: { lat: 0, lng: 0 },
+        mapTypeId: 'roadmap',
+        styles: [
+            {
+                featureType: 'poi',
+                elementType: 'labels',
+                stylers: [{ visibility: 'on' }]
+            }
+        ]
+    });
+    
+    // Initialize Street View
+    streetView = new google.maps.StreetViewPanorama(document.getElementById('streetview'), {
+        position: { lat: 0, lng: 0 },
+        pov: { heading: 0, pitch: 0 },
+        visible: false
+    });
+    
+    // Initialize Directions Service
+    directionsService = new google.maps.DirectionsService();
+    directionsRenderer = new google.maps.DirectionsRenderer({
+        suppressMarkers: true,
+        polylineOptions: {
+            strokeColor: '#2196F3',
+            strokeWeight: 4,
+            strokeOpacity: 0.8
+        }
+    });
+    directionsRenderer.setMap(map);
+    
+    // Initialize Translation Manager
+    translationManager = new TranslationManager(window.tripData.googleMapsApiKey);
+    translationManager.init();
+    
+    // Load places and create markers
+    loadPlaces();
+    
+    // Initialize translation functionality
+    initTranslation();
+}
+
+function loadPlaces() {
+    const places = window.tripData.places;
+    
+    if (places.length === 0) {
+        document.getElementById('map').innerHTML = '<div class="loading">No places with coordinates found</div>';
+        return;
+    }
+    
+    // Calculate bounds to fit all markers
+    const bounds = new google.maps.LatLngBounds();
+    
+    // Create markers for each place
+    places.forEach((place, index) => {
+        const marker = new google.maps.Marker({
+            position: { lat: place.lat, lng: place.lng },
+            map: map,
+            title: place.name,
+            label: (index + 1).toString(),
+            icon: {
+                url: 'https://maps.google.com/mapfiles/ms/icons/blue-dot.png',
+                scaledSize: new google.maps.Size(32, 32)
+            }
+        });
+        
+        // Create info window
+        const infoWindow = new google.maps.InfoWindow({
+            content: createMarkerInfoContent(place)
+        });
+        
+        // Add click listener
+        marker.addListener('click', () => {
+            selectPlace(place, marker);
+            infoWindow.open(map, marker);
+        });
+        
+        markers.push(marker);
+        bounds.extend({ lat: place.lat, lng: place.lng });
+    });
+    
+    // Fit map to show all markers
+    map.fitBounds(bounds);
+    
+    // Create route polyline
+    if (places.length > 1) {
+        createRoute(places);
+    }
+}
+
+function createMarkerInfoContent(place) {
+    return `
+        <div class="marker-info">
+            <h4>${place.name}</h4>
+            <p><strong>Time:</strong> ${place.time || 'N/A'}</p>
+            <p><strong>Category:</strong> ${place.category || 'N/A'}</p>
+            <p><strong>Price:</strong> ${place.price_range || 'N/A'}</p>
+            <p>${place.description || ''}</p>
+        </div>
+    `;
+}
+
+function selectPlace(place, marker) {
+    selectedPlace = place;
+    
+    // Update place info panel
+    document.getElementById('place-name').textContent = place.name;
+    document.getElementById('place-description').textContent = place.description || 'No description available';
+    document.getElementById('place-address').textContent = place.address || place.neighborhood || 'Address not available';
+    document.getElementById('place-time').textContent = `Scheduled: ${place.time || 'N/A'}`;
+    document.getElementById('place-info').style.display = 'block';
+    
+    // Update Street View
+    streetView.setPosition({ lat: place.lat, lng: place.lng });
+    streetView.setVisible(true);
+    
+    // Update route information if this is not the first place
+    updateRouteInfo(place);
+}
+
+function createRoute(places) {
+    if (places.length < 2) return;
+    
+    const waypoints = places.slice(1, -1).map(place => ({
+        location: { lat: place.lat, lng: place.lng },
+        stopover: true
+    }));
+    
+    const request = {
+        origin: { lat: places[0].lat, lng: places[0].lng },
+        destination: { lat: places[places.length - 1].lat, lng: places[places.length - 1].lng },
+        waypoints: waypoints,
+        travelMode: google.maps.TravelMode.DRIVING,
+        optimizeWaypoints: true
+    };
+    
+    directionsService.route(request, (result, status) => {
+        if (status === 'OK') {
+            directionsRenderer.setDirections(result);
+            
+            // Calculate total distance and duration
+            let totalDistance = 0;
+            let totalDuration = 0;
+            
+            result.routes[0].legs.forEach(leg => {
+                totalDistance += leg.distance.value;
+                totalDuration += leg.duration.value;
+            });
+            
+            // Update route info
+            document.getElementById('route-distance').textContent = `Total Distance: ${(totalDistance / 1000).toFixed(1)} km`;
+            document.getElementById('route-duration').textContent = `Total Duration: ${Math.round(totalDuration / 60)} minutes`;
+            document.getElementById('route-method').textContent = 'Transportation: Driving (optimized route)';
+            document.getElementById('route-info').style.display = 'block';
+        }
+    });
+}
+
+function updateRouteInfo(selectedPlace) {
+    if (!selectedPlace || markers.length < 2) return;
+    
+    // Find the index of the selected place
+    const placeIndex = window.tripData.places.findIndex(p => p.name === selectedPlace.name);
+    
+    if (placeIndex === -1 || placeIndex === 0) return;
+    
+    // Calculate route from previous place to selected place
+    const previousPlace = window.tripData.places[placeIndex - 1];
+    
+    const request = {
+        origin: { lat: previousPlace.lat, lng: previousPlace.lng },
+        destination: { lat: selectedPlace.lat, lng: selectedPlace.lng },
+        travelMode: google.maps.TravelMode.DRIVING
+    };
+    
+    directionsService.route(request, (result, status) => {
+        if (status === 'OK') {
+            const leg = result.routes[0].legs[0];
+            document.getElementById('route-distance').textContent = `Distance from previous stop: ${(leg.distance.value / 1000).toFixed(1)} km`;
+            document.getElementById('route-duration').textContent = `Travel time: ${Math.round(leg.duration.value / 60)} minutes`;
+            document.getElementById('route-method').textContent = 'Transportation: Driving';
+            document.getElementById('route-info').style.display = 'block';
+        }
+    });
+}
+
+function initTranslation() {
+    const translateBtn = document.getElementById('translate-btn');
+    const voiceBtn = document.getElementById('voice-btn');
+    const input = document.getElementById('translation-input');
+    
+    translateBtn.addEventListener('click', () => {
+        const text = input.value.trim();
+        if (!text) return;
+        
+        const sourceLang = document.getElementById('source-lang').value;
+        const targetLang = document.getElementById('target-lang').value;
+        
+        translationManager.translateText(text, sourceLang, targetLang);
+    });
+    
+    voiceBtn.addEventListener('click', () => {
+        translationManager.startVoiceInput();
+    });
+    
+    // Add enter key support for translation input
+    input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            const text = input.value.trim();
+            if (text) {
+                const sourceLang = document.getElementById('source-lang').value;
+                const targetLang = document.getElementById('target-lang').value;
+                translationManager.translateText(text, sourceLang, targetLang);
+            }
+        }
+    });
+}
+
+// Load Google Maps API
+function loadGoogleMapsAPI() {
+    const script = document.createElement('script');
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${window.tripData.googleMapsApiKey}&libraries=geometry,places&callback=initMap`;
+    script.async = true;
+    script.defer = true;
+    document.head.appendChild(script);
+}
+
+// Initialize when page loads
+document.addEventListener('DOMContentLoaded', () => {
+    loadGoogleMapsAPI();
+});
+</script>
+{% endblock %}
