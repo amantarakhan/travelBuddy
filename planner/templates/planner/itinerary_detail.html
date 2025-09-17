@@ -143,6 +143,22 @@
               </a>
             {% endif %}
             
+            <!-- Map it Button -->
+            <button type="button" 
+                    class="group bg-gradient-to-r from-accent-500 to-accent-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:from-accent-600 hover:to-accent-700 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-2xl focus:outline-none focus:ring-4 focus:ring-accent-300"
+                    aria-label="Map it — show interactive map (coming soon)"
+                    aria-disabled="true"
+                    data-action="map-it"
+                    style="cursor: default; pointer-events: none;">
+              <span class="flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                Map it
+              </span>
+            </button>
+            
             <form method="post" class="inline">
               {% csrf_token %}
               <button type="submit" 
