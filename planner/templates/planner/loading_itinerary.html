@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Building Your Itinerary - TravelBuddy{% endblock %}
+
+{% block content %}
+<main id="main-content">
+  <!-- Hero Section with Sightseeing Background -->
+  <section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden world-section">
+    <!-- Sightseeing Background -->
+    <div class="absolute inset-0 z-0">
+      <!-- Background image is handled by CSS -->
+    </div>
+
+    <!-- Hero Content -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div class="animate-fade-in-up">
+        <!-- Main Heading -->
+        <h1 class="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">
+          Building Your
+          <span class="bg-gradient-to-r from-primary-600 to-accent-600 bg-clip-text text-transparent">
+            {{ destination }}
+          </span>
+          Itinerary
+        </h1>
+
+        <!-- Subheading -->
+        <p class="text-xl md:text-2xl text-gray-200 mb-8 max-w-3xl mx-auto leading-relaxed">
+          Our AI is crafting your personalized travel plan with real places and experiences.
+        </p>
+
+        <!-- Loading Animation -->
+        <div class="flex flex-col items-center justify-center space-y-6">
+          <!-- Spinner -->
+          <div class="relative">
+            <div class="w-20 h-20 border-4 border-white/20 border-t-white rounded-full animate-spin"></div>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <svg class="w-8 h-8 text-white animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Loading Steps -->
+          <div class="space-y-4 max-w-md">
+            <div class="flex items-center space-x-3 text-white">
+              <div class="w-6 h-6 bg-accent-500 rounded-full flex items-center justify-center">
+                <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                </svg>
+              </div>
+              <span class="text-lg">Analyzing your preferences</span>
+            </div>
+            
+            <div class="flex items-center space-x-3 text-white">
+              <div class="w-6 h-6 bg-accent-500 rounded-full flex items-center justify-center">
+                <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                </svg>
+              </div>
+              <span class="text-lg">Finding real places and experiences</span>
+            </div>
+            
+            <div class="flex items-center space-x-3 text-white">
+              <div class="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center">
+                <div class="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+              </div>
+              <span class="text-lg">Optimizing your route and timing</span>
+            </div>
+            
+            <div class="flex items-center space-x-3 text-white/60">
+              <div class="w-6 h-6 bg-white/10 rounded-full flex items-center justify-center">
+                <div class="w-2 h-2 bg-white/40 rounded-full"></div>
+              </div>
+              <span class="text-lg">Adding coordinates and details</span>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full max-w-md">
+            <div class="bg-white/20 rounded-full h-2">
+              <div class="bg-gradient-to-r from-accent-500 to-accent-600 h-2 rounded-full animate-pulse" style="width: 75%"></div>
+            </div>
+            <p class="text-white/80 text-sm mt-2">This usually takes 30-60 seconds</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tips Section -->
+  <section class="py-20 bg-gradient-to-br from-gray-50 to-primary-50 world-section">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+          What We're Building For You
+        </h2>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+          Your personalized itinerary will include real places, optimal routes, and practical details.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Real Places -->
+        <div class="bg-white rounded-2xl p-8 shadow-lg world-card text-center">
+          <div class="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg class="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 mb-4">Real Places</h3>
+          <p class="text-gray-600">Famous landmarks, local favorites, and hidden gems with exact names and locations.</p>
+        </div>
+
+        <!-- Smart Routing -->
+        <div class="bg-white rounded-2xl p-8 shadow-lg world-card text-center">
+          <div class="w-16 h-16 bg-accent-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg class="w-8 h-8 text-accent-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 mb-4">Smart Routing</h3>
+          <p class="text-gray-600">Optimized daily routes that minimize travel time and maximize your experience.</p>
+        </div>
+
+        <!-- Practical Details -->
+        <div class="bg-white rounded-2xl p-8 shadow-lg world-card text-center">
+          <div class="w-16 h-16 bg-success-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg class="w-8 h-8 text-success-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 mb-4">Practical Details</h3>
+          <p class="text-gray-600">Opening hours, prices, addresses, and websites for each location.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Auto-refresh to check for completion
+  document.addEventListener('DOMContentLoaded', function() {
+    // Check for completion every 3 seconds
+    const checkInterval = setInterval(() => {
+      fetch(window.location.href, {
+        method: 'HEAD',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      })
+      .then(response => {
+        if (response.ok) {
+          // If we get a 200 response, the itinerary is ready
+          window.location.reload();
+        }
+      })
+      .catch(error => {
+        console.log('Still loading...');
+      });
+    }, 3000);
+
+    // Stop checking after 5 minutes
+    setTimeout(() => {
+      clearInterval(checkInterval);
+    }, 300000);
+  });
+</script>
+{% endblock %}

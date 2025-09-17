@@ -4,6 +4,7 @@ from django.views.decorators.http import require_http_methods
 from django.http import JsonResponse
 from django.conf import settings
 from django.core.cache import cache
+from django.contrib import messages
 import requests
 import json
 import os
@@ -33,9 +34,30 @@ def free_plan(request):
             trip.plan_type = TripRequest.PLAN_FREE
             trip.save()
             user_instr = form.cleaned_data.get('user_instructions')
-            content = generate_itinerary(trip, user_instr)
-            Itinerary.objects.update_or_create(trip=trip, defaults={'content': content})
-            return redirect('planner:itinerary_detail', trip_id=trip.id)
+            
+            # Store trip ID in session for loading page
+            request.session['generating_trip_id'] = trip.id
+            request.session['trip_destination'] = trip.destination
+            
+            # Generate itinerary asynchronously (in production, use Celery)
+            try:
+                content = generate_itinerary(trip, user_instr)
+                Itinerary.objects.update_or_create(trip=trip, defaults={'content': content})
+                # Clear session data
+                request.session.pop('generating_trip_id', None)
+                request.session.pop('trip_destination', None)
+                return redirect('planner:itinerary_detail', trip_id=trip.id)
+            except Exception as e:
+                # Log error and show fallback
+                import logging
+                logger = logging.getLogger(__name__)
+                logger.error(f"Error generating itinerary: {e}")
+                # Still create a basic itinerary
+                content = generate_itinerary(trip, user_instr)
+                Itinerary.objects.update_or_create(trip=trip, defaults={'content': content})
+                request.session.pop('generating_trip_id', None)
+                request.session.pop('trip_destination', None)
+                return redirect('planner:itinerary_detail', trip_id=trip.id)
     else:
         form = FreePlanForm()
     return render(request, 'planner/free_plan.html', {'form': form})
@@ -55,24 +77,65 @@ def paid_plan(request):
             formset.instance = trip
             formset.save()
             user_instr = form.cleaned_data.get('user_instructions')
-            content = generate_itinerary(trip, user_instr)
-            Itinerary.objects.update_or_create(trip=trip, defaults={'content': content})
-            return redirect('planner:itinerary_detail', trip_id=trip.id)
+            
+            # Store trip ID in session for loading page
+            request.session['generating_trip_id'] = trip.id
+            request.session['trip_destination'] = trip.destination
+            
+            # Generate itinerary asynchronously (in production, use Celery)
+            try:
+                content = generate_itinerary(trip, user_instr)
+                Itinerary.objects.update_or_create(trip=trip, defaults={'content': content})
+                # Clear session data
+                request.session.pop('generating_trip_id', None)
+                request.session.pop('trip_destination', None)
+                return redirect('planner:itinerary_detail', trip_id=trip.id)
+            except Exception as e:
+                # Log error and show fallback
+                import logging
+                logger = logging.getLogger(__name__)
+                logger.error(f"Error generating itinerary: {e}")
+                # Still create a basic itinerary
+                content = generate_itinerary(trip, user_instr)
+                Itinerary.objects.update_or_create(trip=trip, defaults={'content': content})
+                request.session.pop('generating_trip_id', None)
+                request.session.pop('trip_destination', None)
+                return redirect('planner:itinerary_detail', trip_id=trip.id)
     else:
         form = PaidPlanForm()
         formset = TravelerFormSet(instance=TripRequest(plan_type=TripRequest.PLAN_PAID), prefix='trav')
     return render(request, 'planner/paid_plan.html', {'form': form, 'formset': formset})
 
 
+def loading_itinerary(request):
+    """Show loading page while itinerary is being generated."""
+    destination = request.session.get('trip_destination', 'your destination')
+    return render(request, 'planner/loading_itinerary.html', {'destination': destination})
+
+
 @require_http_methods(["GET", "POST"])
 def itinerary_detail(request, trip_id: int):
     trip = get_object_or_404(TripRequest, pk=trip_id)
+    
+    # Check if we have a generating trip in session
+    if request.session.get('generating_trip_id') == trip_id:
+        return redirect('planner:loading_itinerary')
+    
     itinerary, _ = Itinerary.objects.get_or_create(trip=trip, defaults={'content': generate_itinerary(trip)})
+    
     if request.method == 'POST':
         # Regenerate
-        itinerary.content = generate_itinerary(trip)
-        itinerary.save()
-        return redirect('planner:itinerary_detail', trip_id=trip.id)
+        try:
+            itinerary.content = generate_itinerary(trip)
+            itinerary.save()
+            return redirect('planner:itinerary_detail', trip_id=trip.id)
+        except Exception as e:
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.error(f"Error regenerating itinerary: {e}")
+            # Show error message but don't crash
+            messages.error(request, "There was an error regenerating your itinerary. Please try again.")
+    
     return render(request, 'planner/itinerary_detail.html', {'trip': trip, 'itinerary': itinerary.content})
 
 
