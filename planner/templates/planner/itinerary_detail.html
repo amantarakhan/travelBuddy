@@ -71,7 +71,7 @@
 
       <!-- Itinerary Days -->
       <div class="space-y-12">
-        {% for day in itinerary.days %}
+    {% for day in itinerary.days %}
           <div class="bg-white rounded-3xl p-8 shadow-xl world-card">
             <div class="flex items-center mb-8">
               <div class="w-16 h-16 bg-gradient-to-r from-primary-500 to-accent-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mr-6">
@@ -127,8 +127,8 @@
                           {% endif %}
                         </div>
                       </div>
-                      <h4 class="text-xl font-bold text-gray-900 mb-2">{{ item.place_name|default:item.place }}</h4>
-                      <p class="text-gray-600 leading-relaxed mb-3">{{ item.description|default:item.note }}</p>
+                      <h4 class="text-xl font-bold text-gray-900 mb-2">{{ item.place_name }}</h4>
+                      <p class="text-gray-600 leading-relaxed mb-3">{{ item.description }}</p>
                       
                       {% if item.neighborhood_or_city or item.address %}
                         <div class="flex items-center text-sm text-gray-500 mb-2">
@@ -151,12 +151,12 @@
                         </div>
                       {% endif %}
                     </div>
-                  </div>
-                </div>
-              {% endfor %}
+              </div>
             </div>
-          </div>
-        {% endfor %}
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
       </div>
 
       <!-- Action Buttons -->
@@ -168,7 +168,7 @@
           </p>
           
           <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            {% if trip.plan_type == 'FREE' %}
+      {% if trip.plan_type == 'FREE' %}
               <a href="/plan/free/?origin={{ trip.origin }}&destination={{ trip.destination }}&start_date={{ trip.start_date }}&end_date={{ trip.end_date }}" 
                  class="group bg-gradient-to-r from-primary-500 to-primary-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:from-primary-600 hover:to-primary-700 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-2xl"
                  aria-label="Edit Trip Details">
@@ -179,7 +179,7 @@
                   </svg>
                 </span>
               </a>
-            {% else %}
+      {% else %}
               <a href="/plan/paid/" 
                  class="group bg-gradient-to-r from-primary-500 to-primary-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:from-primary-600 hover:to-primary-700 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-2xl"
                  aria-label="Edit Trip Details">
@@ -190,7 +190,7 @@
                   </svg>
                 </span>
               </a>
-            {% endif %}
+      {% endif %}
             
             <!-- Map it Button -->
             <button type="button" 
@@ -209,7 +209,7 @@
             </button>
             
             <form method="post" class="inline">
-              {% csrf_token %}
+        {% csrf_token %}
               <button type="submit" 
                       class="group bg-gradient-to-r from-accent-500 to-accent-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:from-accent-600 hover:to-accent-700 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-2xl"
                       aria-label="Regenerate Itinerary">
@@ -220,9 +220,9 @@
                   </svg>
                 </span>
               </button>
-            </form>
-          </div>
-        </div>
+      </form>
+    </div>
+  </div>
       </div>
     </div>
   </section>
