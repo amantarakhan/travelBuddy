@@ -119,7 +119,13 @@
       <div class="flex items-center justify-between h-16">
         <!-- Logo -->
         <a href="/" class="flex items-center space-x-3 group" aria-label="TravelBuddy Home">
-          <img src="{% static 'planner/logo-travelbuddy.png' %}" alt="TravelBuddy" class="h-10 w-auto object-contain group-hover:scale-105 transition-transform duration-300">
+          <img src="{% static 'planner/logo-travelbuddy.png' %}" 
+               srcset="{% static 'planner/logo-travelbuddy.png' %} 1x, {% static 'planner/logo-travelbuddy.png' %} 2x"
+               alt="TravelBuddy" 
+               class="navbar-logo group-hover:scale-105 transition-transform duration-300" 
+               width="64" 
+               height="64" 
+               decoding="async">
           <span class="text-xl font-bold text-gray-900 group-hover:text-primary-600 transition-colors duration-300">TravelBuddy</span>
         </a>
 
