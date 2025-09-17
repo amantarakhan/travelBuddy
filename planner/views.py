@@ -440,34 +440,110 @@ def add_to_plan(request):
 
 def itinerary_map(request, trip_id):
     """Interactive Google Maps view for itinerary with Street View and translation."""
-    trip = get_object_or_404(TripRequest, id=trip_id)
-    itinerary = get_object_or_404(Itinerary, trip=trip)
+    from django.conf import settings
     
-    # Extract all places with coordinates for the map
-    places = []
-    for day in itinerary.content.get('days', []):
-        for item in day.get('items', []):
-            if item.get('lat') and item.get('lng'):
-                places.append({
-                    'name': item.get('place_name', 'Unknown Place'),
-                    'lat': float(item.get('lat')),
-                    'lng': float(item.get('lng')),
-                    'description': item.get('description', ''),
-                    'time': item.get('time', ''),
-                    'category': item.get('category', ''),
-                    'address': item.get('address', ''),
-                    'neighborhood': item.get('neighborhood_or_city', ''),
-                    'price_range': item.get('price_range', ''),
-                    'website': item.get('website', '')
-                })
+    trip = get_object_or_404(TripRequest, id=trip_id)
     
     context = {
         'trip': trip,
-        'itinerary': itinerary.content,
-        'places': places,
-        'google_maps_api_key': 'AIzaSyC_HmzcuWbU7rqIzlgoksRo-7iK60y1xaQ'
+        'GOOGLE_MAPS_API_KEY': settings.GOOGLE_MAPS_API_KEY,
+        'GOOGLE_TRANSLATE_API_KEY': settings.GOOGLE_TRANSLATE_API_KEY,
+        'GOOGLE_VISION_API_KEY': settings.GOOGLE_VISION_API_KEY,
     }
     
-    return render(request, 'planner/itinerary_map.html', context)
+    return render(request, 'planner/map_view.html', context)
+
+
+def plan_json(request, plan_id):
+    """JSON endpoint for plan data - read-only, no Flowise modifications."""
+    trip = get_object_or_404(TripRequest, id=plan_id)
+    itinerary = get_object_or_404(Itinerary, trip=trip)
+    
+    # Return the existing normalized JSON without any modifications
+    return JsonResponse(itinerary.content)
+
+
+def translate_text(request):
+    """Proxy endpoint for Google Cloud Translation API."""
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    try:
+        data = json.loads(request.body)
+        text = data.get('text', '').strip()
+        target_lang = data.get('target', 'en')
+        
+        if not text:
+            return JsonResponse({'error': 'Text is required'}, status=400)
+        
+        # Use Google Cloud Translation API
+        api_key = os.getenv('GOOGLE_TRANSLATE_API_KEY')
+        if not api_key:
+            return JsonResponse({'error': 'Translation service not configured'}, status=503)
+        
+        url = 'https://translation.googleapis.com/language/translate/v2'
+        params = {'key': api_key}
+        payload = {
+            'q': text,
+            'target': target_lang,
+            'format': 'text'
+        }
+        
+        response = requests.post(url, params=params, json=payload, timeout=10)
+        response.raise_for_status()
+        
+        result = response.json()
+        translated_text = result['data']['translations'][0]['translatedText']
+        
+        return JsonResponse({'translatedText': translated_text})
+        
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
+
+
+def ocr_image(request):
+    """Proxy endpoint for Google Cloud Vision OCR API."""
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    try:
+        if 'image' not in request.FILES:
+            return JsonResponse({'error': 'Image file is required'}, status=400)
+        
+        image_file = request.FILES['image']
+        
+        # Use Google Cloud Vision API
+        api_key = os.getenv('GOOGLE_VISION_API_KEY')
+        if not api_key:
+            return JsonResponse({'error': 'OCR service not configured'}, status=503)
+        
+        url = f'https://vision.googleapis.com/v1/images:annotate?key={api_key}'
+        
+        # Read image data
+        image_data = image_file.read()
+        import base64
+        image_base64 = base64.b64encode(image_data).decode('utf-8')
+        
+        payload = {
+            'requests': [{
+                'image': {'content': image_base64},
+                'features': [{'type': 'TEXT_DETECTION'}]
+            }]
+        }
+        
+        response = requests.post(url, json=payload, timeout=10)
+        response.raise_for_status()
+        
+        result = response.json()
+        if 'responses' in result and result['responses']:
+            text_annotations = result['responses'][0].get('textAnnotations', [])
+            if text_annotations:
+                extracted_text = text_annotations[0].get('description', '')
+                return JsonResponse({'text': extracted_text})
+        
+        return JsonResponse({'text': ''})
+        
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
 
 # Create your views here.
