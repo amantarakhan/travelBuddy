@@ -287,290 +287,494 @@
         <div class="flex space-x-6 transition-transform duration-500 ease-in-out" id="destinations-carousel">
           <!-- Destination 1 - Tokyo -->
           <div class="flex-shrink-0 w-80 group">
-            <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300">
-              <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
-                   alt="Tokyo, Japan" 
-                   class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500"
-                   loading="lazy">
-              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-              <div class="absolute bottom-4 left-4 text-white">
-                <h3 class="text-2xl font-bold mb-1">Tokyo, Japan</h3>
-                <p class="text-sm opacity-90">Ancient traditions meet modern innovation</p>
-                <div class="flex items-center mt-2">
-                  <span class="text-yellow-400">★★★★★</span>
-                  <span class="text-sm ml-2">4.9 (2.3k reviews)</span>
+            <a href="#" class="block" aria-label="Destination: Tokyo, Japan 4.9 stars">
+              <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300 bg-gray-200">
+                <!-- Image Container with Fixed Aspect Ratio -->
+                <div class="relative w-full h-64 overflow-hidden rounded-2xl">
+                  <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                       alt="Tokyo, Japan" 
+                       class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                       loading="lazy"
+                       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                  <!-- Placeholder for failed images -->
+                  <div class="absolute inset-0 bg-gradient-to-br from-primary-100 to-primary-200 flex items-center justify-center" style="display: none;">
+                    <div class="text-center text-primary-600">
+                      <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                      </svg>
+                      <p class="text-sm font-medium">Tokyo, Japan</p>
+                    </div>
+                  </div>
+                  <!-- Gradient Overlay (Bottom Only) -->
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none"></div>
                 </div>
-                <div class="flex flex-wrap gap-1 mt-2">
-                  <span class="px-2 py-1 bg-primary-500/80 text-white text-xs rounded-full">Culture</span>
-                  <span class="px-2 py-1 bg-accent-500/80 text-white text-xs rounded-full">Food</span>
+                <!-- Text Content -->
+                <div class="absolute bottom-0 left-0 right-0 p-4 text-white z-10">
+                  <h3 class="text-2xl font-bold mb-1">Tokyo, Japan</h3>
+                  <p class="text-sm opacity-90 mb-2">Ancient traditions meet modern innovation</p>
+                  <div class="flex items-center mb-2">
+                    <span class="text-yellow-400">★★★★★</span>
+                    <span class="text-sm ml-2">4.9 (2.3k reviews)</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                    <span class="px-2 py-1 bg-primary-500/90 text-white text-xs rounded-full">Culture</span>
+                    <span class="px-2 py-1 bg-accent-500/90 text-white text-xs rounded-full">Food</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </a>
           </div>
 
           <!-- Destination 2 - Paris -->
           <div class="flex-shrink-0 w-80 group">
-            <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300">
-              <img src="https://images.unsplash.com/photo-1539650116574-75c0c6d73c6e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
-                   alt="Paris, France" 
-                   class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500"
-                   loading="lazy">
-              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-              <div class="absolute bottom-4 left-4 text-white">
-                <h3 class="text-2xl font-bold mb-1">Paris, France</h3>
-                <p class="text-sm opacity-90">The city of light and romance</p>
-                <div class="flex items-center mt-2">
-                  <span class="text-yellow-400">★★★★★</span>
-                  <span class="text-sm ml-2">4.8 (3.1k reviews)</span>
+            <a href="#" class="block" aria-label="Destination: Paris, France 4.8 stars">
+              <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300 bg-gray-200">
+                <!-- Image Container with Fixed Aspect Ratio -->
+                <div class="relative w-full h-64 overflow-hidden rounded-2xl">
+                  <img src="https://images.unsplash.com/photo-1539650116574-75c0c6d73c6e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                       alt="Paris, France" 
+                       class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                       loading="lazy"
+                       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                  <!-- Placeholder for failed images -->
+                  <div class="absolute inset-0 bg-gradient-to-br from-primary-100 to-primary-200 flex items-center justify-center" style="display: none;">
+                    <div class="text-center text-primary-600">
+                      <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                      </svg>
+                      <p class="text-sm font-medium">Paris, France</p>
+                    </div>
+                  </div>
+                  <!-- Gradient Overlay (Bottom Only) -->
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none"></div>
                 </div>
-                <div class="flex flex-wrap gap-1 mt-2">
-                  <span class="px-2 py-1 bg-primary-500/80 text-white text-xs rounded-full">Culture</span>
-                  <span class="px-2 py-1 bg-accent-500/80 text-white text-xs rounded-full">Art</span>
+                <!-- Text Content -->
+                <div class="absolute bottom-0 left-0 right-0 p-4 text-white z-10">
+                  <h3 class="text-2xl font-bold mb-1">Paris, France</h3>
+                  <p class="text-sm opacity-90 mb-2">The city of light and romance</p>
+                  <div class="flex items-center mb-2">
+                    <span class="text-yellow-400">★★★★★</span>
+                    <span class="text-sm ml-2">4.8 (3.1k reviews)</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                    <span class="px-2 py-1 bg-primary-500/90 text-white text-xs rounded-full">Culture</span>
+                    <span class="px-2 py-1 bg-accent-500/90 text-white text-xs rounded-full">Art</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </a>
           </div>
 
           <!-- Destination 3 - Santorini -->
           <div class="flex-shrink-0 w-80 group">
-            <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300">
-              <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
-                   alt="Santorini, Greece" 
-                   class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500"
-                   loading="lazy">
-              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-              <div class="absolute bottom-4 left-4 text-white">
-                <h3 class="text-2xl font-bold mb-1">Santorini, Greece</h3>
-                <p class="text-sm opacity-90">Stunning sunsets and white-washed buildings</p>
-                <div class="flex items-center mt-2">
-                  <span class="text-yellow-400">★★★★★</span>
-                  <span class="text-sm ml-2">4.9 (1.8k reviews)</span>
+            <a href="#" class="block" aria-label="Destination: Santorini, Greece 4.9 stars">
+              <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300 bg-gray-200">
+                <!-- Image Container with Fixed Aspect Ratio -->
+                <div class="relative w-full h-64 overflow-hidden rounded-2xl">
+                  <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                       alt="Santorini, Greece" 
+                       class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                       loading="lazy"
+                       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                  <!-- Placeholder for failed images -->
+                  <div class="absolute inset-0 bg-gradient-to-br from-primary-100 to-primary-200 flex items-center justify-center" style="display: none;">
+                    <div class="text-center text-primary-600">
+                      <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                      </svg>
+                      <p class="text-sm font-medium">Santorini, Greece</p>
+                    </div>
+                  </div>
+                  <!-- Gradient Overlay (Bottom Only) -->
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none"></div>
                 </div>
-                <div class="flex flex-wrap gap-1 mt-2">
-                  <span class="px-2 py-1 bg-primary-500/80 text-white text-xs rounded-full">Nature</span>
-                  <span class="px-2 py-1 bg-accent-500/80 text-white text-xs rounded-full">Romance</span>
+                <!-- Text Content -->
+                <div class="absolute bottom-0 left-0 right-0 p-4 text-white z-10">
+                  <h3 class="text-2xl font-bold mb-1">Santorini, Greece</h3>
+                  <p class="text-sm opacity-90 mb-2">Stunning sunsets and white-washed buildings</p>
+                  <div class="flex items-center mb-2">
+                    <span class="text-yellow-400">★★★★★</span>
+                    <span class="text-sm ml-2">4.9 (1.8k reviews)</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                    <span class="px-2 py-1 bg-primary-500/90 text-white text-xs rounded-full">Nature</span>
+                    <span class="px-2 py-1 bg-accent-500/90 text-white text-xs rounded-full">Romance</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </a>
           </div>
 
           <!-- Destination 4 - New York -->
           <div class="flex-shrink-0 w-80 group">
-            <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300">
-              <img src="https://images.unsplash.com/photo-1502602898536-47ad22581b52?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
-                   alt="New York, USA" 
-                   class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500"
-                   loading="lazy">
-              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-              <div class="absolute bottom-4 left-4 text-white">
-                <h3 class="text-2xl font-bold mb-1">New York, USA</h3>
-                <p class="text-sm opacity-90">The city that never sleeps</p>
-                <div class="flex items-center mt-2">
-                  <span class="text-yellow-400">★★★★★</span>
-                  <span class="text-sm ml-2">4.7 (4.2k reviews)</span>
+            <a href="#" class="block" aria-label="Destination: New York, USA 4.7 stars">
+              <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300 bg-gray-200">
+                <!-- Image Container with Fixed Aspect Ratio -->
+                <div class="relative w-full h-64 overflow-hidden rounded-2xl">
+                  <img src="https://images.unsplash.com/photo-1502602898536-47ad22581b52?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                       alt="New York, USA" 
+                       class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                       loading="lazy"
+                       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                  <!-- Placeholder for failed images -->
+                  <div class="absolute inset-0 bg-gradient-to-br from-primary-100 to-primary-200 flex items-center justify-center" style="display: none;">
+                    <div class="text-center text-primary-600">
+                      <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                      </svg>
+                      <p class="text-sm font-medium">New York, USA</p>
+                    </div>
+                  </div>
+                  <!-- Gradient Overlay (Bottom Only) -->
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none"></div>
                 </div>
-                <div class="flex flex-wrap gap-1 mt-2">
-                  <span class="px-2 py-1 bg-primary-500/80 text-white text-xs rounded-full">Culture</span>
-                  <span class="px-2 py-1 bg-accent-500/80 text-white text-xs rounded-full">Food</span>
+                <!-- Text Content -->
+                <div class="absolute bottom-0 left-0 right-0 p-4 text-white z-10">
+                  <h3 class="text-2xl font-bold mb-1">New York, USA</h3>
+                  <p class="text-sm opacity-90 mb-2">The city that never sleeps</p>
+                  <div class="flex items-center mb-2">
+                    <span class="text-yellow-400">★★★★★</span>
+                    <span class="text-sm ml-2">4.7 (4.2k reviews)</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                    <span class="px-2 py-1 bg-primary-500/90 text-white text-xs rounded-full">Culture</span>
+                    <span class="px-2 py-1 bg-accent-500/90 text-white text-xs rounded-full">Food</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </a>
           </div>
 
           <!-- Destination 5 - Bali -->
           <div class="flex-shrink-0 w-80 group">
-            <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300">
-              <img src="https://images.unsplash.com/photo-1527004013197-933c4bb611b2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
-                   alt="Bali, Indonesia" 
-                   class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500"
-                   loading="lazy">
-              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-              <div class="absolute bottom-4 left-4 text-white">
-                <h3 class="text-2xl font-bold mb-1">Bali, Indonesia</h3>
-                <p class="text-sm opacity-90">Tropical paradise with rich culture</p>
-                <div class="flex items-center mt-2">
-                  <span class="text-yellow-400">★★★★★</span>
-                  <span class="text-sm ml-2">4.8 (2.7k reviews)</span>
+            <a href="#" class="block" aria-label="Destination: Bali, Indonesia 4.8 stars">
+              <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300 bg-gray-200">
+                <!-- Image Container with Fixed Aspect Ratio -->
+                <div class="relative w-full h-64 overflow-hidden rounded-2xl">
+                  <img src="https://images.unsplash.com/photo-1527004013197-933c4bb611b2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                       alt="Bali, Indonesia" 
+                       class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                       loading="lazy"
+                       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                  <!-- Placeholder for failed images -->
+                  <div class="absolute inset-0 bg-gradient-to-br from-primary-100 to-primary-200 flex items-center justify-center" style="display: none;">
+                    <div class="text-center text-primary-600">
+                      <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                      </svg>
+                      <p class="text-sm font-medium">Bali, Indonesia</p>
+                    </div>
+                  </div>
+                  <!-- Gradient Overlay (Bottom Only) -->
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none"></div>
                 </div>
-                <div class="flex flex-wrap gap-1 mt-2">
-                  <span class="px-2 py-1 bg-primary-500/80 text-white text-xs rounded-full">Nature</span>
-                  <span class="px-2 py-1 bg-accent-500/80 text-white text-xs rounded-full">Culture</span>
+                <!-- Text Content -->
+                <div class="absolute bottom-0 left-0 right-0 p-4 text-white z-10">
+                  <h3 class="text-2xl font-bold mb-1">Bali, Indonesia</h3>
+                  <p class="text-sm opacity-90 mb-2">Tropical paradise with rich culture</p>
+                  <div class="flex items-center mb-2">
+                    <span class="text-yellow-400">★★★★★</span>
+                    <span class="text-sm ml-2">4.8 (2.7k reviews)</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                    <span class="px-2 py-1 bg-primary-500/90 text-white text-xs rounded-full">Nature</span>
+                    <span class="px-2 py-1 bg-accent-500/90 text-white text-xs rounded-full">Culture</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </a>
           </div>
 
           <!-- Destination 6 - Rome -->
           <div class="flex-shrink-0 w-80 group">
-            <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300">
-              <img src="https://images.unsplash.com/photo-1552832230-c0197dd311b5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
-                   alt="Rome, Italy" 
-                   class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500"
-                   loading="lazy">
-              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-              <div class="absolute bottom-4 left-4 text-white">
-                <h3 class="text-2xl font-bold mb-1">Rome, Italy</h3>
-                <p class="text-sm opacity-90">Eternal city of history and art</p>
-                <div class="flex items-center mt-2">
-                  <span class="text-yellow-400">★★★★★</span>
-                  <span class="text-sm ml-2">4.9 (2.1k reviews)</span>
+            <a href="#" class="block" aria-label="Destination: Rome, Italy 4.9 stars">
+              <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300 bg-gray-200">
+                <!-- Image Container with Fixed Aspect Ratio -->
+                <div class="relative w-full h-64 overflow-hidden rounded-2xl">
+                  <img src="https://images.unsplash.com/photo-1552832230-c0197dd311b5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                       alt="Rome, Italy" 
+                       class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                       loading="lazy"
+                       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                  <!-- Placeholder for failed images -->
+                  <div class="absolute inset-0 bg-gradient-to-br from-primary-100 to-primary-200 flex items-center justify-center" style="display: none;">
+                    <div class="text-center text-primary-600">
+                      <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                      </svg>
+                      <p class="text-sm font-medium">Rome, Italy</p>
+                    </div>
+                  </div>
+                  <!-- Gradient Overlay (Bottom Only) -->
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none"></div>
                 </div>
-                <div class="flex flex-wrap gap-1 mt-2">
-                  <span class="px-2 py-1 bg-primary-500/80 text-white text-xs rounded-full">History</span>
-                  <span class="px-2 py-1 bg-accent-500/80 text-white text-xs rounded-full">Food</span>
+                <!-- Text Content -->
+                <div class="absolute bottom-0 left-0 right-0 p-4 text-white z-10">
+                  <h3 class="text-2xl font-bold mb-1">Rome, Italy</h3>
+                  <p class="text-sm opacity-90 mb-2">Eternal city of history and art</p>
+                  <div class="flex items-center mb-2">
+                    <span class="text-yellow-400">★★★★★</span>
+                    <span class="text-sm ml-2">4.9 (2.1k reviews)</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                    <span class="px-2 py-1 bg-primary-500/90 text-white text-xs rounded-full">History</span>
+                    <span class="px-2 py-1 bg-accent-500/90 text-white text-xs rounded-full">Food</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </a>
           </div>
 
           <!-- Destination 7 - Cairo -->
           <div class="flex-shrink-0 w-80 group">
-            <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300">
-              <img src="https://images.unsplash.com/photo-1539650116574-75c0c6d73c6e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
-                   alt="Cairo, Egypt" 
-                   class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500"
-                   loading="lazy">
-              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-              <div class="absolute bottom-4 left-4 text-white">
-                <h3 class="text-2xl font-bold mb-1">Cairo, Egypt</h3>
-                <p class="text-sm opacity-90">Ancient wonders and vibrant culture</p>
-                <div class="flex items-center mt-2">
-                  <span class="text-yellow-400">★★★★★</span>
-                  <span class="text-sm ml-2">4.6 (1.9k reviews)</span>
+            <a href="#" class="block" aria-label="Destination: Cairo, Egypt 4.6 stars">
+              <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300 bg-gray-200">
+                <!-- Image Container with Fixed Aspect Ratio -->
+                <div class="relative w-full h-64 overflow-hidden rounded-2xl">
+                  <img src="https://images.unsplash.com/photo-1539650116574-75c0c6d73c6e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                       alt="Cairo, Egypt" 
+                       class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                       loading="lazy"
+                       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                  <!-- Placeholder for failed images -->
+                  <div class="absolute inset-0 bg-gradient-to-br from-primary-100 to-primary-200 flex items-center justify-center" style="display: none;">
+                    <div class="text-center text-primary-600">
+                      <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                      </svg>
+                      <p class="text-sm font-medium">Cairo, Egypt</p>
+                    </div>
+                  </div>
+                  <!-- Gradient Overlay (Bottom Only) -->
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none"></div>
                 </div>
-                <div class="flex flex-wrap gap-1 mt-2">
-                  <span class="px-2 py-1 bg-primary-500/80 text-white text-xs rounded-full">History</span>
-                  <span class="px-2 py-1 bg-accent-500/80 text-white text-xs rounded-full">Culture</span>
+                <!-- Text Content -->
+                <div class="absolute bottom-0 left-0 right-0 p-4 text-white z-10">
+                  <h3 class="text-2xl font-bold mb-1">Cairo, Egypt</h3>
+                  <p class="text-sm opacity-90 mb-2">Ancient wonders and vibrant culture</p>
+                  <div class="flex items-center mb-2">
+                    <span class="text-yellow-400">★★★★★</span>
+                    <span class="text-sm ml-2">4.6 (1.9k reviews)</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                    <span class="px-2 py-1 bg-primary-500/90 text-white text-xs rounded-full">History</span>
+                    <span class="px-2 py-1 bg-accent-500/90 text-white text-xs rounded-full">Culture</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </a>
           </div>
 
           <!-- Destination 8 - Istanbul -->
           <div class="flex-shrink-0 w-80 group">
-            <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300">
-              <img src="https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
-                   alt="Istanbul, Turkey" 
-                   class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500"
-                   loading="lazy">
-              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-              <div class="absolute bottom-4 left-4 text-white">
-                <h3 class="text-2xl font-bold mb-1">Istanbul, Turkey</h3>
-                <p class="text-sm opacity-90">Where East meets West</p>
-                <div class="flex items-center mt-2">
-                  <span class="text-yellow-400">★★★★★</span>
-                  <span class="text-sm ml-2">4.7 (2.4k reviews)</span>
+            <a href="#" class="block" aria-label="Destination: Istanbul, Turkey 4.7 stars">
+              <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300 bg-gray-200">
+                <!-- Image Container with Fixed Aspect Ratio -->
+                <div class="relative w-full h-64 overflow-hidden rounded-2xl">
+                  <img src="https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                       alt="Istanbul, Turkey" 
+                       class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                       loading="lazy"
+                       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                  <!-- Placeholder for failed images -->
+                  <div class="absolute inset-0 bg-gradient-to-br from-primary-100 to-primary-200 flex items-center justify-center" style="display: none;">
+                    <div class="text-center text-primary-600">
+                      <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                      </svg>
+                      <p class="text-sm font-medium">Istanbul, Turkey</p>
+                    </div>
+                  </div>
+                  <!-- Gradient Overlay (Bottom Only) -->
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none"></div>
                 </div>
-                <div class="flex flex-wrap gap-1 mt-2">
-                  <span class="px-2 py-1 bg-primary-500/80 text-white text-xs rounded-full">Culture</span>
-                  <span class="px-2 py-1 bg-accent-500/80 text-white text-xs rounded-full">Food</span>
+                <!-- Text Content -->
+                <div class="absolute bottom-0 left-0 right-0 p-4 text-white z-10">
+                  <h3 class="text-2xl font-bold mb-1">Istanbul, Turkey</h3>
+                  <p class="text-sm opacity-90 mb-2">Where East meets West</p>
+                  <div class="flex items-center mb-2">
+                    <span class="text-yellow-400">★★★★★</span>
+                    <span class="text-sm ml-2">4.7 (2.4k reviews)</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                    <span class="px-2 py-1 bg-primary-500/90 text-white text-xs rounded-full">Culture</span>
+                    <span class="px-2 py-1 bg-accent-500/90 text-white text-xs rounded-full">Food</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </a>
           </div>
 
           <!-- Destination 9 - Dubai -->
           <div class="flex-shrink-0 w-80 group">
-            <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300">
-              <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
-                   alt="Dubai, UAE" 
-                   class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500"
-                   loading="lazy">
-              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-              <div class="absolute bottom-4 left-4 text-white">
-                <h3 class="text-2xl font-bold mb-1">Dubai, UAE</h3>
-                <p class="text-sm opacity-90">Modern marvels in the desert</p>
-                <div class="flex items-center mt-2">
-                  <span class="text-yellow-400">★★★★★</span>
-                  <span class="text-sm ml-2">4.8 (3.2k reviews)</span>
+            <a href="#" class="block" aria-label="Destination: Dubai, UAE 4.8 stars">
+              <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300 bg-gray-200">
+                <!-- Image Container with Fixed Aspect Ratio -->
+                <div class="relative w-full h-64 overflow-hidden rounded-2xl">
+                  <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                       alt="Dubai, UAE" 
+                       class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                       loading="lazy"
+                       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                  <!-- Placeholder for failed images -->
+                  <div class="absolute inset-0 bg-gradient-to-br from-primary-100 to-primary-200 flex items-center justify-center" style="display: none;">
+                    <div class="text-center text-primary-600">
+                      <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                      </svg>
+                      <p class="text-sm font-medium">Dubai, UAE</p>
+                    </div>
+                  </div>
+                  <!-- Gradient Overlay (Bottom Only) -->
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none"></div>
                 </div>
-                <div class="flex flex-wrap gap-1 mt-2">
-                  <span class="px-2 py-1 bg-primary-500/80 text-white text-xs rounded-full">Luxury</span>
-                  <span class="px-2 py-1 bg-accent-500/80 text-white text-xs rounded-full">Modern</span>
+                <!-- Text Content -->
+                <div class="absolute bottom-0 left-0 right-0 p-4 text-white z-10">
+                  <h3 class="text-2xl font-bold mb-1">Dubai, UAE</h3>
+                  <p class="text-sm opacity-90 mb-2">Modern marvels in the desert</p>
+                  <div class="flex items-center mb-2">
+                    <span class="text-yellow-400">★★★★★</span>
+                    <span class="text-sm ml-2">4.8 (3.2k reviews)</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                    <span class="px-2 py-1 bg-primary-500/90 text-white text-xs rounded-full">Luxury</span>
+                    <span class="px-2 py-1 bg-accent-500/90 text-white text-xs rounded-full">Modern</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </a>
           </div>
 
           <!-- Destination 10 - London -->
           <div class="flex-shrink-0 w-80 group">
-            <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300">
-              <img src="https://images.unsplash.com/photo-1513635269975-59663e0eb291?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
-                   alt="London, UK" 
-                   class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500"
-                   loading="lazy">
-              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-              <div class="absolute bottom-4 left-4 text-white">
-                <h3 class="text-2xl font-bold mb-1">London, UK</h3>
-                <p class="text-sm opacity-90">Royal heritage and modern charm</p>
-                <div class="flex items-center mt-2">
-                  <span class="text-yellow-400">★★★★★</span>
-                  <span class="text-sm ml-2">4.6 (3.8k reviews)</span>
+            <a href="#" class="block" aria-label="Destination: London, UK 4.6 stars">
+              <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300 bg-gray-200">
+                <!-- Image Container with Fixed Aspect Ratio -->
+                <div class="relative w-full h-64 overflow-hidden rounded-2xl">
+                  <img src="https://images.unsplash.com/photo-1513635269975-59663e0eb291?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                       alt="London, UK" 
+                       class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                       loading="lazy"
+                       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                  <!-- Placeholder for failed images -->
+                  <div class="absolute inset-0 bg-gradient-to-br from-primary-100 to-primary-200 flex items-center justify-center" style="display: none;">
+                    <div class="text-center text-primary-600">
+                      <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                      </svg>
+                      <p class="text-sm font-medium">London, UK</p>
+                    </div>
+                  </div>
+                  <!-- Gradient Overlay (Bottom Only) -->
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none"></div>
                 </div>
-                <div class="flex flex-wrap gap-1 mt-2">
-                  <span class="px-2 py-1 bg-primary-500/80 text-white text-xs rounded-full">Culture</span>
-                  <span class="px-2 py-1 bg-accent-500/80 text-white text-xs rounded-full">History</span>
+                <!-- Text Content -->
+                <div class="absolute bottom-0 left-0 right-0 p-4 text-white z-10">
+                  <h3 class="text-2xl font-bold mb-1">London, UK</h3>
+                  <p class="text-sm opacity-90 mb-2">Royal heritage and modern charm</p>
+                  <div class="flex items-center mb-2">
+                    <span class="text-yellow-400">★★★★★</span>
+                    <span class="text-sm ml-2">4.6 (3.8k reviews)</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                    <span class="px-2 py-1 bg-primary-500/90 text-white text-xs rounded-full">Culture</span>
+                    <span class="px-2 py-1 bg-accent-500/90 text-white text-xs rounded-full">History</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </a>
           </div>
 
           <!-- Destination 11 - Barcelona -->
           <div class="flex-shrink-0 w-80 group">
-            <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300">
-              <img src="https://images.unsplash.com/photo-1539037116277-4b20871b2b55?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
-                   alt="Barcelona, Spain" 
-                   class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500"
-                   loading="lazy">
-              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-              <div class="absolute bottom-4 left-4 text-white">
-                <h3 class="text-2xl font-bold mb-1">Barcelona, Spain</h3>
-                <p class="text-sm opacity-90">Gaudi's architectural masterpieces</p>
-                <div class="flex items-center mt-2">
-                  <span class="text-yellow-400">★★★★★</span>
-                  <span class="text-sm ml-2">4.8 (2.6k reviews)</span>
+            <a href="#" class="block" aria-label="Destination: Barcelona, Spain 4.8 stars">
+              <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300 bg-gray-200">
+                <!-- Image Container with Fixed Aspect Ratio -->
+                <div class="relative w-full h-64 overflow-hidden rounded-2xl">
+                  <img src="https://images.unsplash.com/photo-1539037116277-4b20871b2b55?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                       alt="Barcelona, Spain" 
+                       class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                       loading="lazy"
+                       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                  <!-- Placeholder for failed images -->
+                  <div class="absolute inset-0 bg-gradient-to-br from-primary-100 to-primary-200 flex items-center justify-center" style="display: none;">
+                    <div class="text-center text-primary-600">
+                      <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                      </svg>
+                      <p class="text-sm font-medium">Barcelona, Spain</p>
+                    </div>
+                  </div>
+                  <!-- Gradient Overlay (Bottom Only) -->
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none"></div>
                 </div>
-                <div class="flex flex-wrap gap-1 mt-2">
-                  <span class="px-2 py-1 bg-primary-500/80 text-white text-xs rounded-full">Art</span>
-                  <span class="px-2 py-1 bg-accent-500/80 text-white text-xs rounded-full">Food</span>
+                <!-- Text Content -->
+                <div class="absolute bottom-0 left-0 right-0 p-4 text-white z-10">
+                  <h3 class="text-2xl font-bold mb-1">Barcelona, Spain</h3>
+                  <p class="text-sm opacity-90 mb-2">Gaudi's architectural masterpieces</p>
+                  <div class="flex items-center mb-2">
+                    <span class="text-yellow-400">★★★★★</span>
+                    <span class="text-sm ml-2">4.8 (2.6k reviews)</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                    <span class="px-2 py-1 bg-primary-500/90 text-white text-xs rounded-full">Art</span>
+                    <span class="px-2 py-1 bg-accent-500/90 text-white text-xs rounded-full">Food</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </a>
           </div>
 
           <!-- Destination 12 - Singapore -->
           <div class="flex-shrink-0 w-80 group">
-            <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300">
-              <img src="https://images.unsplash.com/photo-1525625293386-3f8f99389edd?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
-                   alt="Singapore" 
-                   class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500"
-                   loading="lazy">
-              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-              <div class="absolute bottom-4 left-4 text-white">
-                <h3 class="text-2xl font-bold mb-1">Singapore</h3>
-                <p class="text-sm opacity-90">Garden city of the future</p>
-                <div class="flex items-center mt-2">
-                  <span class="text-yellow-400">★★★★★</span>
-                  <span class="text-sm ml-2">4.9 (2.9k reviews)</span>
+            <a href="#" class="block" aria-label="Destination: Singapore 4.9 stars">
+              <div class="relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl transition-all duration-300 bg-gray-200">
+                <!-- Image Container with Fixed Aspect Ratio -->
+                <div class="relative w-full h-64 overflow-hidden rounded-2xl">
+                  <img src="https://images.unsplash.com/photo-1525625293386-3f8f99389edd?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                       alt="Singapore" 
+                       class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                       loading="lazy"
+                       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                  <!-- Placeholder for failed images -->
+                  <div class="absolute inset-0 bg-gradient-to-br from-primary-100 to-primary-200 flex items-center justify-center" style="display: none;">
+                    <div class="text-center text-primary-600">
+                      <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                      </svg>
+                      <p class="text-sm font-medium">Singapore</p>
+                    </div>
+                  </div>
+                  <!-- Gradient Overlay (Bottom Only) -->
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none"></div>
                 </div>
-                <div class="flex flex-wrap gap-1 mt-2">
-                  <span class="px-2 py-1 bg-primary-500/80 text-white text-xs rounded-full">Modern</span>
-                  <span class="px-2 py-1 bg-accent-500/80 text-white text-xs rounded-full">Food</span>
+                <!-- Text Content -->
+                <div class="absolute bottom-0 left-0 right-0 p-4 text-white z-10">
+                  <h3 class="text-2xl font-bold mb-1">Singapore</h3>
+                  <p class="text-sm opacity-90 mb-2">Garden city of the future</p>
+                  <div class="flex items-center mb-2">
+                    <span class="text-yellow-400">★★★★★</span>
+                    <span class="text-sm ml-2">4.9 (2.9k reviews)</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                    <span class="px-2 py-1 bg-primary-500/90 text-white text-xs rounded-full">Modern</span>
+                    <span class="px-2 py-1 bg-accent-500/90 text-white text-xs rounded-full">Food</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </a>
           </div>
         </div>
       </div>
 
       <!-- Navigation Arrows -->
-      <button class="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white/90 backdrop-blur-sm rounded-full p-3 shadow-lg hover:bg-white hover:shadow-xl transition-all duration-300 z-10" 
+      <button class="carousel-nav absolute left-4 top-1/2 transform -translate-y-1/2 bg-white/95 rounded-full p-3 shadow-lg hover:bg-white hover:shadow-xl transition-all duration-300" 
               id="prev-destination" aria-label="Previous destination">
         <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
         </svg>
       </button>
-      <button class="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white/90 backdrop-blur-sm rounded-full p-3 shadow-lg hover:bg-white hover:shadow-xl transition-all duration-300 z-10" 
+      <button class="carousel-nav absolute right-4 top-1/2 transform -translate-y-1/2 bg-white/95 rounded-full p-3 shadow-lg hover:bg-white hover:shadow-xl transition-all duration-300" 
               id="next-destination" aria-label="Next destination">
         <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
@@ -579,19 +783,67 @@
     </div>
 
     <!-- Dots Indicator -->
-    <div class="flex justify-center mt-8 space-x-2" id="carousel-dots">
-      <button class="w-3 h-3 rounded-full bg-primary-500 transition-all duration-300" data-slide="0"></button>
-      <button class="w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300 transition-all duration-300" data-slide="1"></button>
-      <button class="w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300 transition-all duration-300" data-slide="2"></button>
-      <button class="w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300 transition-all duration-300" data-slide="3"></button>
-      <button class="w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300 transition-all duration-300" data-slide="4"></button>
-      <button class="w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300 transition-all duration-300" data-slide="5"></button>
-      <button class="w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300 transition-all duration-300" data-slide="6"></button>
-      <button class="w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300 transition-all duration-300" data-slide="7"></button>
-      <button class="w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300 transition-all duration-300" data-slide="8"></button>
-      <button class="w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300 transition-all duration-300" data-slide="9"></button>
-      <button class="w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300 transition-all duration-300" data-slide="10"></button>
-      <button class="w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300 transition-all duration-300" data-slide="11"></button>
+    <div class="flex justify-center mt-8 space-x-2" id="carousel-dots" role="tablist" aria-label="Destination carousel navigation">
+      <button class="carousel-dot w-3 h-3 rounded-full bg-primary-500" 
+              data-slide="0" 
+              role="tab" 
+              aria-selected="true" 
+              aria-label="Go to destination 1"></button>
+      <button class="carousel-dot w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300" 
+              data-slide="1" 
+              role="tab" 
+              aria-selected="false" 
+              aria-label="Go to destination 2"></button>
+      <button class="carousel-dot w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300" 
+              data-slide="2" 
+              role="tab" 
+              aria-selected="false" 
+              aria-label="Go to destination 3"></button>
+      <button class="carousel-dot w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300" 
+              data-slide="3" 
+              role="tab" 
+              aria-selected="false" 
+              aria-label="Go to destination 4"></button>
+      <button class="carousel-dot w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300" 
+              data-slide="4" 
+              role="tab" 
+              aria-selected="false" 
+              aria-label="Go to destination 5"></button>
+      <button class="carousel-dot w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300" 
+              data-slide="5" 
+              role="tab" 
+              aria-selected="false" 
+              aria-label="Go to destination 6"></button>
+      <button class="carousel-dot w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300" 
+              data-slide="6" 
+              role="tab" 
+              aria-selected="false" 
+              aria-label="Go to destination 7"></button>
+      <button class="carousel-dot w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300" 
+              data-slide="7" 
+              role="tab" 
+              aria-selected="false" 
+              aria-label="Go to destination 8"></button>
+      <button class="carousel-dot w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300" 
+              data-slide="8" 
+              role="tab" 
+              aria-selected="false" 
+              aria-label="Go to destination 9"></button>
+      <button class="carousel-dot w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300" 
+              data-slide="9" 
+              role="tab" 
+              aria-selected="false" 
+              aria-label="Go to destination 10"></button>
+      <button class="carousel-dot w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300" 
+              data-slide="10" 
+              role="tab" 
+              aria-selected="false" 
+              aria-label="Go to destination 11"></button>
+      <button class="carousel-dot w-3 h-3 rounded-full bg-gray-300 hover:bg-primary-300" 
+              data-slide="11" 
+              role="tab" 
+              aria-selected="false" 
+              aria-label="Go to destination 12"></button>
     </div>
   </div>
 </section>
@@ -959,6 +1211,117 @@
 </section>
 </main>
 
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Destinations Carousel Enhancements */
+#destinations-carousel {
+  scroll-behavior: smooth;
+}
+
+.destination-card {
+  min-height: 400px;
+  aspect-ratio: 16/9;
+}
+
+.destination-card img {
+  transition: transform 0.5s ease;
+}
+
+.destination-card:hover img {
+  transform: scale(1.05);
+}
+
+/* Image placeholder styling */
+.image-placeholder {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 256px;
+}
+
+/* Improved gradient overlay */
+.gradient-overlay {
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.8) 0%,
+    rgba(0, 0, 0, 0.4) 40%,
+    rgba(0, 0, 0, 0.1) 70%,
+    transparent 100%
+  );
+}
+
+/* Navigation arrows positioning */
+.carousel-nav {
+  z-index: 30;
+  backdrop-filter: blur(8px);
+}
+
+.carousel-nav:focus {
+  outline: 2px solid #10b981;
+  outline-offset: 2px;
+}
+
+/* Dots indicator improvements */
+.carousel-dot {
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.carousel-dot:focus {
+  outline: 2px solid #10b981;
+  outline-offset: 2px;
+}
+
+.carousel-dot[aria-selected="true"] {
+  transform: scale(1.2);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .destination-card {
+    min-height: 300px;
+    aspect-ratio: 4/3;
+  }
+  
+  .carousel-nav {
+    padding: 8px;
+  }
+  
+  .carousel-nav svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* Accessibility improvements */
+@media (prefers-reduced-motion: reduce) {
+  .destination-card img,
+  .carousel-nav,
+  .carousel-dot {
+    transition: none;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .gradient-overlay {
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.9) 0%,
+      rgba(0, 0, 0, 0.6) 50%,
+      transparent 100%
+    );
+  }
+  
+  .carousel-nav {
+    background: rgba(255, 255, 255, 0.95);
+    border: 2px solid #000;
+  }
+}
+</style>
 {% endblock %}
 
 {% block extra_js %}

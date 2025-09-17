@@ -154,12 +154,17 @@ const carousel = document.getElementById('destinations-carousel');
 const dots = document.querySelectorAll('#carousel-dots button');
 
 function updateCarousel() {
-  const translateX = -currentSlide * (320 + 24); // 320px width + 24px gap
+  const cardWidth = 320; // w-80 = 320px
+  const gap = 24; // space-x-6 = 24px
+  const translateX = -currentSlide * (cardWidth + gap);
   carousel.style.transform = `translateX(${translateX}px)`;
   
-  // Update dots
+  // Update dots with proper ARIA states
   dots.forEach((dot, index) => {
-    if (index === currentSlide) {
+    const isActive = index === currentSlide;
+    dot.setAttribute('aria-selected', isActive);
+    
+    if (isActive) {
       dot.classList.remove('bg-gray-300', 'hover:bg-primary-300');
       dot.classList.add('bg-primary-500');
     } else {
@@ -169,15 +174,34 @@ function updateCarousel() {
   });
 }
 
+// Preload adjacent images for smooth transitions
+function preloadAdjacentImages() {
+  const images = carousel.querySelectorAll('img');
+  const prevIndex = (currentSlide - 1 + totalSlides) % totalSlides;
+  const nextIndex = (currentSlide + 1) % totalSlides;
+  
+  // Preload previous and next images
+  if (images[prevIndex]) {
+    const prevImg = new Image();
+    prevImg.src = images[prevIndex].src;
+  }
+  if (images[nextIndex]) {
+    const nextImg = new Image();
+    nextImg.src = images[nextIndex].src;
+  }
+}
+
 // Carousel navigation
 document.getElementById('next-destination').addEventListener('click', () => {
   currentSlide = (currentSlide + 1) % totalSlides;
   updateCarousel();
+  preloadAdjacentImages();
 });
 
 document.getElementById('prev-destination').addEventListener('click', () => {
   currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
   updateCarousel();
+  preloadAdjacentImages();
 });
 
 // Dot navigation
@@ -185,8 +209,15 @@ dots.forEach((dot, index) => {
   dot.addEventListener('click', () => {
     currentSlide = index;
     updateCarousel();
+    preloadAdjacentImages();
   });
 });
+
+// Initialize carousel and preload images
+if (carousel && dots.length > 0) {
+  updateCarousel();
+  preloadAdjacentImages();
+}
 
 // Auto-play carousel
 setInterval(() => {
