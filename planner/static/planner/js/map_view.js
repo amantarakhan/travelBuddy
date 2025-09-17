@@ -58,6 +58,20 @@ class MapView {
                                     address: item.address || '',
                                     neighborhood: item.neighborhood_or_city || ''
                                 });
+                            } else if (item.place_name && !item.place_name.includes('Activity') && !item.place_name.includes('Sight') && !item.place_name.includes('Restaurant')) {
+                                // For real place names without coordinates, add them for geocoding
+                                this.stops.push({
+                                    name: item.place_name,
+                                    lat: null,
+                                    lng: null,
+                                    description: item.description || '',
+                                    time: item.time || '',
+                                    category: item.category || '',
+                                    mode: item.mode || 'walking',
+                                    address: item.address || '',
+                                    neighborhood: item.neighborhood_or_city || '',
+                                    needsGeocoding: true
+                                });
                             }
                         });
                     }
@@ -65,8 +79,11 @@ class MapView {
             }
             
             if (this.stops.length === 0) {
-                throw new Error('No locations with coordinates found in this plan');
+                throw new Error('No locations found in this plan');
             }
+            
+            // Geocode any stops that need coordinates
+            await this.geocodeStops();
             
         } catch (error) {
             console.error('Failed to load plan data:', error);
@@ -74,10 +91,48 @@ class MapView {
         }
     }
     
+    async geocodeStops() {
+        const geocoder = new google.maps.Geocoder();
+        const geocodePromises = [];
+        
+        this.stops.forEach((stop, index) => {
+            if (stop.needsGeocoding) {
+                const geocodePromise = new Promise((resolve) => {
+                    geocoder.geocode({ address: stop.name }, (results, status) => {
+                        if (status === 'OK' && results[0]) {
+                            const location = results[0].geometry.location;
+                            this.stops[index].lat = location.lat();
+                            this.stops[index].lng = location.lng();
+                            this.stops[index].needsGeocoding = false;
+                        }
+                        resolve();
+                    });
+                });
+                geocodePromises.push(geocodePromise);
+            }
+        });
+        
+        await Promise.all(geocodePromises);
+    }
+    
     initMap() {
+        // Filter stops that have coordinates
+        const validStops = this.stops.filter(stop => stop.lat && stop.lng);
+        
+        if (validStops.length === 0) {
+            // If no valid coordinates, show a default location
+            this.map = new google.maps.Map(document.getElementById('map'), {
+                zoom: 6,
+                center: { lat: 40.4168, lng: -3.7038 }, // Madrid, Spain
+                mapTypeId: 'roadmap'
+            });
+            this.showError('No valid coordinates found. Please check your itinerary data.');
+            return;
+        }
+        
         // Calculate bounds to fit all markers
         const bounds = new google.maps.LatLngBounds();
-        this.stops.forEach(stop => {
+        validStops.forEach(stop => {
             bounds.extend({ lat: stop.lat, lng: stop.lng });
         });
         
@@ -120,7 +175,8 @@ class MapView {
     }
     
     createMarkers() {
-        this.stops.forEach((stop, index) => {
+        const validStops = this.stops.filter(stop => stop.lat && stop.lng);
+        validStops.forEach((stop, index) => {
             const marker = new google.maps.Marker({
                 position: { lat: stop.lat, lng: stop.lng },
                 map: this.map,
@@ -142,17 +198,18 @@ class MapView {
     }
     
     async createRoute() {
-        if (this.stops.length < 2) return;
+        const validStops = this.stops.filter(stop => stop.lat && stop.lng);
+        if (validStops.length < 2) return;
         
         try {
-            const waypoints = this.stops.slice(1, -1).map(stop => ({
+            const waypoints = validStops.slice(1, -1).map(stop => ({
                 location: { lat: stop.lat, lng: stop.lng },
                 stopover: true
             }));
             
             const request = {
-                origin: { lat: this.stops[0].lat, lng: this.stops[0].lng },
-                destination: { lat: this.stops[this.stops.length - 1].lat, lng: this.stops[this.stops.length - 1].lng },
+                origin: { lat: validStops[0].lat, lng: validStops[0].lng },
+                destination: { lat: validStops[validStops.length - 1].lat, lng: validStops[validStops.length - 1].lng },
                 waypoints: waypoints,
                 travelMode: google.maps.TravelMode.WALKING,
                 optimizeWaypoints: true
