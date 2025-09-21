@@ -13,19 +13,50 @@ logger = logging.getLogger(__name__)
 
 
 def _stub_itinerary(trip) -> Dict[str, Any]:
-    """Fallback itinerary when Flowise fails."""
+    """Fallback itinerary when Flowise fails - with real places."""
     num_days = (trip.end_date - trip.start_date).days + 1
+    destination = trip.destination.lower()
+    
+    # Real places for popular destinations
+    real_places = {
+        'spain': [
+            {"time": "09:00", "place_name": "Sagrada Familia", "category": "landmark", "description": "Gaudi's unfinished masterpiece", "neighborhood_or_city": "Barcelona", "address": "Carrer de Mallorca, 401, 08013 Barcelona", "lat": 41.4036, "lng": 2.1744, "price_range": "$$", "website": "https://sagradafamilia.org"},
+            {"time": "14:00", "place_name": "Park Güell", "category": "landmark", "description": "Colorful park designed by Gaudi", "neighborhood_or_city": "Barcelona", "address": "08024 Barcelona", "lat": 41.4145, "lng": 2.1527, "price_range": "$$", "website": "https://parkguell.barcelona"},
+            {"time": "19:00", "place_name": "La Boqueria Market", "category": "restaurant", "description": "Famous food market with local specialties", "neighborhood_or_city": "Barcelona", "address": "La Rambla, 91, 08001 Barcelona", "lat": 41.3819, "lng": 2.1715, "price_range": "$$", "website": ""},
+        ],
+        'france': [
+            {"time": "09:00", "place_name": "Eiffel Tower", "category": "landmark", "description": "Iconic iron tower", "neighborhood_or_city": "Paris", "address": "Champ de Mars, 5 Avenue Anatole France, 75007 Paris", "lat": 48.8584, "lng": 2.2945, "price_range": "$$", "website": "https://www.toureiffel.paris"},
+            {"time": "14:00", "place_name": "Louvre Museum", "category": "landmark", "description": "World's largest art museum", "neighborhood_or_city": "Paris", "address": "Rue de Rivoli, 75001 Paris", "lat": 48.8606, "lng": 2.3376, "price_range": "$$", "website": "https://www.louvre.fr"},
+            {"time": "19:00", "place_name": "Le Marais", "category": "restaurant", "description": "Historic district with great dining", "neighborhood_or_city": "Paris", "address": "Le Marais, 75004 Paris", "lat": 48.8566, "lng": 2.3622, "price_range": "$$$", "website": ""},
+        ],
+        'italy': [
+            {"time": "09:00", "place_name": "Colosseum", "category": "landmark", "description": "Ancient Roman amphitheater", "neighborhood_or_city": "Rome", "address": "Piazza del Colosseo, 1, 00184 Roma", "lat": 41.8902, "lng": 12.4922, "price_range": "$$", "website": "https://www.coopculture.it"},
+            {"time": "14:00", "place_name": "Trevi Fountain", "category": "landmark", "description": "Baroque fountain with coin tradition", "neighborhood_or_city": "Rome", "address": "Piazza di Trevi, 00187 Roma", "lat": 41.9009, "lng": 12.4833, "price_range": "Free", "website": ""},
+            {"time": "19:00", "place_name": "Trastevere", "category": "restaurant", "description": "Traditional Roman neighborhood", "neighborhood_or_city": "Rome", "address": "Trastevere, 00153 Roma", "lat": 41.8897, "lng": 12.4683, "price_range": "$$", "website": ""},
+        ]
+    }
+    
+    # Get real places for destination or use generic ones
+    places = real_places.get(destination, [
+        {"time": "09:00", "place_name": "City Center", "category": "landmark", "description": "Explore the heart of the city", "neighborhood_or_city": trip.destination, "address": "", "lat": None, "lng": None, "price_range": "$", "website": ""},
+        {"time": "14:00", "place_name": "Local Museum", "category": "landmark", "description": "Discover local history and culture", "neighborhood_or_city": trip.destination, "address": "", "lat": None, "lng": None, "price_range": "$$", "website": ""},
+        {"time": "19:00", "place_name": "Traditional Restaurant", "category": "restaurant", "description": "Taste authentic local cuisine", "neighborhood_or_city": trip.destination, "address": "", "lat": None, "lng": None, "price_range": "$$", "website": ""},
+    ])
+    
     days = []
     for i in range(num_days):
         day_num = i + 1
+        # Cycle through places if more days than places
+        day_places = []
+        for j in range(min(3, len(places))):
+            place = places[j].copy()
+            day_places.append(place)
+        
         days.append({
             "day": day_num,
-            "items": [
-                {"time": "09:00", "place_name": f"Morning Activity {day_num}", "category": "other", "description": "Start your day with a local experience", "neighborhood_or_city": trip.destination, "address": "", "lat": None, "lng": None, "price_range": "$$", "website": ""},
-                {"time": "14:00", "place_name": f"Afternoon Sight {day_num}", "category": "landmark", "description": "Explore a famous landmark", "neighborhood_or_city": trip.destination, "address": "", "lat": None, "lng": None, "price_range": "$", "website": ""},
-                {"time": "19:00", "place_name": f"Evening Restaurant {day_num}", "category": "restaurant", "description": "Enjoy local cuisine", "neighborhood_or_city": trip.destination, "address": "", "lat": None, "lng": None, "price_range": "$$$", "website": ""},
-            ]
+            "items": day_places
         })
+    
     return {
         "destination": trip.destination,
         "start_date": trip.start_date.strftime("%Y-%m-%d"),
@@ -113,7 +144,7 @@ Schema:
     }}
   ]
 }}
-Rules: No "Top place 1/2/3" or generic placeholders. If unsure about coordinates, leave lat/lng null but include address for geocoding. Return valid JSON that parses."""
+Rules: No "Top place 1/2/3" or generic placeholders. If unsure about coordinates, leave lat/lng null but include address for geocoding. IMPORTANT: Return ONLY valid JSON format that parses correctly. Do not include any markdown formatting, explanations, or additional text."""
 
     if instructions:
         question += f"\n\nAdditional user instructions: {instructions}"
@@ -142,7 +173,7 @@ def _validate_place_names(itinerary: Dict[str, Any]) -> bool:
 
 
 def _parse_flowise_response(response_data: Any) -> Optional[Dict[str, Any]]:
-    """Parse Flowise response and extract JSON itinerary."""
+    """Parse Flowise response and extract itinerary (JSON or text format)."""
     try:
         # Extract text from response
         if isinstance(response_data, dict) and 'text' in response_data:
@@ -150,22 +181,122 @@ def _parse_flowise_response(response_data: Any) -> Optional[Dict[str, Any]]:
         else:
             text = json.dumps(response_data)
         
-        # Try to parse as JSON directly
+        # Try to parse as JSON directly first
         try:
             return json.loads(text)
         except json.JSONDecodeError:
-            # Try to extract JSON from text
-            start = text.find('{')
-            end = text.rfind('}')
-            if start != -1 and end != -1 and end > start:
-                json_text = text[start:end + 1]
-                return json.loads(json_text)
+            pass
         
-        logger.error(f"Could not parse JSON from Flowise response: {text[:200]}...")
-        return None
+        # Try to extract JSON from text
+        start = text.find('{')
+        end = text.rfind('}')
+        if start != -1 and end != -1 and end > start:
+            json_text = text[start:end + 1]
+            try:
+                return json.loads(json_text)
+            except json.JSONDecodeError:
+                pass
+        
+        # If no JSON found, parse the text format into structured data
+        logger.info("Parsing text format response from Flowise")
+        return _parse_text_itinerary(text)
         
     except Exception as e:
         logger.error(f"Error parsing Flowise response: {e}")
+        return None
+
+def _parse_text_itinerary(text: str) -> Dict[str, Any]:
+    """Parse markdown/text itinerary into structured JSON format."""
+    try:
+        # Split into days
+        days = []
+        day_sections = text.split('### Day')
+        
+        for i, section in enumerate(day_sections):
+            if i == 0:  # Skip the intro part
+                continue
+                
+            lines = section.strip().split('\n')
+            day_title = lines[0].strip() if lines else f"Day {i}"
+            
+            # Extract activities
+            activities = []
+            current_time = None
+            current_activity = None
+            current_description = None
+            
+            for line in lines[1:]:
+                line = line.strip()
+                if not line:
+                    continue
+                    
+                # Check for time pattern (e.g., "09:00", "Morning:", "Afternoon:")
+                if any(time_word in line.lower() for time_word in ['morning', 'afternoon', 'evening']) or ':' in line[:5]:
+                    if current_activity and current_time:
+                        activities.append({
+                            "time": current_time,
+                            "activity": current_activity,
+                            "description": current_description or "",
+                            "location": "",
+                            "cost": ""
+                        })
+                    
+                    current_time = line.replace('**', '').replace(':', '').strip()
+                    current_activity = None
+                    current_description = None
+                
+                # Check for activity pattern (starts with -)
+                elif line.startswith('-') and '**' in line:
+                    if current_activity and current_time:
+                        activities.append({
+                            "time": current_time,
+                            "activity": current_activity,
+                            "description": current_description or "",
+                            "location": "",
+                            "cost": ""
+                        })
+                    
+                    # Extract activity name
+                    activity_text = line.replace('-', '').replace('**', '').strip()
+                    if ':' in activity_text:
+                        current_activity = activity_text.split(':')[0].strip()
+                        current_description = activity_text.split(':', 1)[1].strip()
+                    else:
+                        current_activity = activity_text
+                        current_description = ""
+                
+                # Description line
+                elif current_activity and not line.startswith('-') and not any(time_word in line.lower() for time_word in ['morning', 'afternoon', 'evening']):
+                    if current_description:
+                        current_description += " " + line
+                    else:
+                        current_description = line
+            
+            # Add the last activity
+            if current_activity and current_time:
+                activities.append({
+                    "time": current_time,
+                    "activity": current_activity,
+                    "description": current_description or "",
+                    "location": "",
+                    "cost": ""
+                })
+            
+            if activities:  # Only add day if it has activities
+                days.append({
+                    "day": i,
+                    "title": day_title,
+                    "activities": activities
+                })
+        
+        return {
+            "destination": "",
+            "duration": len(days),
+            "days": days
+        }
+        
+    except Exception as e:
+        logger.error(f"Error parsing text itinerary: {e}")
         return None
 
 
@@ -200,7 +331,7 @@ def generate_itinerary(trip, user_instructions: str | None = None) -> Dict[str, 
         question = _build_flowise_question(trip, user_instructions)
         
         # Get Flowise configuration
-        api_url = os.getenv('FLOWISE_API_URL', 'https://cloud.flowiseai.com/api/v1/prediction/74b06642-4866-4053-afb4-a936e5ba4536')
+        api_url = os.getenv('FLOWISE_API_URL', 'https://cloud.flowiseai.com/api/v1/prediction/b05a3fca-0844-46af-9570-848d0caa9ec5')
         headers = {}
         flowise_key = os.getenv('FLOWISE_API_KEY')
         if flowise_key:

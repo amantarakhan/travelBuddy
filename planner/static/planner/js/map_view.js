@@ -12,18 +12,24 @@ class MapView {
     }
     
     async init() {
+        console.log('MapView init started');
         try {
             // Load plan data
+            console.log('Loading plan data...');
             await this.loadPlanData();
             
             // Initialize Google Maps
+            console.log('Initializing Google Maps...');
             this.initMap();
             
             // Initialize Street View
+            console.log('Initializing Street View...');
             this.initStreetView();
             
-            // Initialize translation
-            this.initTranslation();
+            // Translation handled by new widget, skipping old translation
+            console.log('Translation handled by new widget, skipping old translation initialization');
+            
+            console.log('MapView initialization completed successfully');
             
         } catch (error) {
             console.error('Failed to initialize map view:', error);
@@ -33,12 +39,14 @@ class MapView {
     
     async loadPlanData() {
         try {
+            console.log('Fetching plan data from:', window.mapConfig.planJsonUrl);
             const response = await fetch(window.mapConfig.planJsonUrl);
             if (!response.ok) {
                 throw new Error(`HTTP ${response.status}: ${response.statusText}`);
             }
             
             const planData = await response.json();
+            console.log('Plan data loaded:', planData);
             
             // Flatten stops from all days
             this.stops = [];
@@ -78,11 +86,13 @@ class MapView {
                 });
             }
             
+            console.log('Processed stops:', this.stops);
             if (this.stops.length === 0) {
                 throw new Error('No locations found in this plan');
             }
             
             // Geocode any stops that need coordinates
+            console.log('Geocoding stops...');
             await this.geocodeStops();
             
         } catch (error) {
@@ -116,10 +126,15 @@ class MapView {
     }
     
     initMap() {
+        console.log('initMap called');
+        console.log('Map container element:', document.getElementById('map'));
+        
         // Filter stops that have coordinates
         const validStops = this.stops.filter(stop => stop.lat && stop.lng);
+        console.log('Valid stops with coordinates:', validStops);
         
         if (validStops.length === 0) {
+            console.log('No valid coordinates found, showing default location');
             // If no valid coordinates, show a default location
             this.map = new google.maps.Map(document.getElementById('map'), {
                 zoom: 6,
@@ -136,12 +151,13 @@ class MapView {
             bounds.extend({ lat: stop.lat, lng: stop.lng });
         });
         
-        // Initialize map
-        this.map = new google.maps.Map(document.getElementById('map'), {
-            zoom: 12,
-            center: bounds.getCenter(),
-            mapTypeId: 'roadmap',
-            styles: [
+        // Initialize map with error handling
+        try {
+            this.map = new google.maps.Map(document.getElementById('map'), {
+                zoom: 12,
+                center: bounds.getCenter(),
+                mapTypeId: 'roadmap',
+                styles: [
                 {
                     featureType: 'poi',
                     elementType: 'labels',
@@ -149,6 +165,8 @@ class MapView {
                 }
             ]
         });
+        
+        console.log('Map initialized successfully');
         
         // Initialize directions service
         this.directionsService = new google.maps.DirectionsService();
@@ -172,6 +190,11 @@ class MapView {
         
         // Fit map to show all markers
         this.map.fitBounds(bounds);
+        
+        } catch (error) {
+            console.error('Error initializing map:', error);
+            document.getElementById('map').innerHTML = '<div style="padding: 20px; color: red;">ERROR: ' + error.message + '</div>';
+        }
     }
     
     createMarkers() {
@@ -390,58 +413,25 @@ class MapView {
     }
     
     initTranslation() {
-        const translateBtn = document.getElementById('translate-btn');
-        const voiceBtn = document.getElementById('voice-btn');
-        const speakBtn = document.getElementById('speak-btn');
-        const ocrBtn = document.getElementById('ocr-btn');
-        const input = document.getElementById('translate-input');
-        const output = document.getElementById('translate-output');
-        
-        // Show OCR button if Vision API key is available
-        if (window.mapConfig.hasVisionKey) {
-            ocrBtn.classList.remove('hidden');
-        }
-        
-        // Hide translation features if no API key
-        if (!window.mapConfig.hasTranslateKey) {
-            translateBtn.disabled = true;
-            translateBtn.textContent = 'Translation unavailable';
-            voiceBtn.disabled = true;
-            speakBtn.disabled = true;
-            ocrBtn.disabled = true;
-            return;
-        }
-        
-        translateBtn.addEventListener('click', () => {
-            this.translateText();
-        });
-        
-        voiceBtn.addEventListener('click', () => {
-            this.startVoiceInput();
-        });
-        
-        speakBtn.addEventListener('click', () => {
-            this.speakText();
-        });
-        
-        ocrBtn.addEventListener('click', () => {
-            this.startOCR();
-        });
-        
-        input.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                this.translateText();
-            }
-        });
+        console.log('Translation handled by new widget, skipping old translation initialization');
+        return;
     }
     
     async translateText() {
         const input = document.getElementById('translate-input');
         const output = document.getElementById('translate-output');
-        const targetLang = document.getElementById('target-lang').value;
+        const targetLangElement = document.getElementById('target-lang');
+        
+        // Check if elements exist (old translation UI was removed)
+        if (!input || !output || !targetLangElement) {
+            console.log('Old translation elements not found, using new translator widget');
+            return;
+        }
         
         const text = input.value.trim();
         if (!text) return;
+        
+        const targetLang = targetLangElement.value;
         
         output.innerHTML = '<p style="color: #6c757d;">Translating...</p>';
         
@@ -471,6 +461,13 @@ class MapView {
     }
     
     startVoiceInput() {
+        // Check if old translation elements exist
+        const voiceBtn = document.getElementById('voice-btn');
+        if (!voiceBtn) {
+            console.log('Old voice button not found, using new translator widget');
+            return;
+        }
+        
         if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
             alert('Voice input not supported in this browser');
             return;
@@ -483,18 +480,21 @@ class MapView {
         recognition.interimResults = false;
         recognition.lang = 'en-US';
         
-        const voiceBtn = document.getElementById('voice-btn');
         voiceBtn.textContent = 'Listening...';
         voiceBtn.disabled = true;
         
         recognition.onresult = (event) => {
             const transcript = event.results[0][0].transcript;
-            document.getElementById('translate-input').value = transcript;
+            const translateInput = document.getElementById('translate-input');
+            
+            if (translateInput) {
+                translateInput.value = transcript;
+                // Auto-translate
+                this.translateText();
+            }
+            
             voiceBtn.textContent = '🎤 Voice';
             voiceBtn.disabled = false;
-            
-            // Auto-translate
-            this.translateText();
         };
         
         recognition.onerror = (event) => {
@@ -555,35 +555,55 @@ class MapView {
     }
     
     showError(message) {
+        console.error('MapView Error:', message);
         const map = document.getElementById('map');
-        map.innerHTML = `<div class="error">${message}</div>`;
+        if (map) {
+            map.innerHTML = `<div class="error" style="padding: 20px; background: #f8d7da; color: #721c24; border-radius: 5px; margin: 20px;">${message}</div>`;
+        } else {
+            console.error('Map container not found');
+        }
     }
 }
 
 // Initialize when Google Maps API is loaded
 function initMapView() {
-    new MapView();
+    console.log('Google Maps API loaded successfully');
+    console.log('window.mapConfig:', window.mapConfig);
+    console.log('google.maps available:', typeof google !== 'undefined' && typeof google.maps !== 'undefined');
+    
+    if (typeof google === 'undefined' || typeof google.maps === 'undefined') {
+        console.error('Google Maps API not loaded properly');
+        document.getElementById('map').innerHTML = '<div style="padding: 20px; color: red;">ERROR: Google Maps API not loaded</div>';
+        return;
+    }
+    
+    try {
+        const mapView = new MapView();
+        mapView.init();
+    } catch (error) {
+        console.error('Error initializing MapView:', error);
+        document.getElementById('map').innerHTML = '<div style="padding: 20px; color: red;">ERROR: ' + error.message + '</div>';
+    }
 }
 
 // Load Google Maps API
 function loadGoogleMapsAPI() {
+    if (!window.mapConfig || !window.mapConfig.googleMapsApiKey) {
+        console.error('Google Maps API key not found in mapConfig');
+        return;
+    }
+    
     const script = document.createElement('script');
     script.src = `https://maps.googleapis.com/maps/api/js?key=${window.mapConfig.googleMapsApiKey}&libraries=geometry,places&callback=initMapView`;
     script.async = true;
     script.defer = true;
+    script.onerror = function() {
+        console.error('Failed to load Google Maps API');
+        document.getElementById('map').innerHTML = '<div style="padding: 20px; color: red;">ERROR: Failed to load Google Maps API. Check your API key and restrictions.</div>';
+    };
     document.head.appendChild(script);
 }
 
-// Global callback function for Google Maps API
-function initMapView() {
-    const mapView = new MapView();
-    mapView.init();
-}
+// Global callback function for Google Maps API (duplicate removed)
 
-// Initialize when page loads (fallback)
-document.addEventListener('DOMContentLoaded', () => {
-    // If Google Maps API is already loaded, initialize immediately
-    if (typeof google !== 'undefined' && google.maps) {
-        initMapView();
-    }
-});
+// Note: Google Maps API loading is now handled by the template

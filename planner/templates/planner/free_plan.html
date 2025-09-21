@@ -3,10 +3,14 @@
 
 {% block title %}Free Plan - TravelBuddy{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'travelbuddy/css/world-bg.css' %}">
+{% endblock %}
+
 {% block content %}
-<main id="main-content">
-  <!-- Hero Section with Sightseeing Background -->
-  <section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden world-section">
+<main id="main-content" class="free-plan-bg">
+  <!-- Hero Section with Adventure Travel Background -->
+  <section id="hero" class="free-plan-hero relative min-h-screen flex items-center justify-center overflow-hidden world-section">
     <!-- Sightseeing Background -->
     <div class="absolute inset-0 z-0">
       <!-- Background image is handled by CSS -->
@@ -46,7 +50,6 @@
       <div class="bg-white rounded-3xl p-8 shadow-xl world-card">
         <form method="post" class="space-y-6">
           {% csrf_token %}
-          
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-2">Origin</label>

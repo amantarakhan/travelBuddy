@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Avatar Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-upload-label {
+            display: block;
+            padding: 20px;
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f9f9f9;
+        }
+
+        .file-upload-label:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .file-upload-label.has-file {
+            border-color: #28a745;
+            background: #f8fff9;
+            color: #28a745;
+        }
+
+        .file-info {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .style-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .style-option {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .style-option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .style-option.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .style-option input[type="radio"] {
+            display: none;
+        }
+
+        .style-option label {
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .generate-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffffff40;
+            border-top: 2px solid #ffffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result {
+            margin-top: 30px;
+            text-align: center;
+            display: none;
+        }
+
+        .result h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .avatar-container {
+            position: relative;
+            display: inline-block;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .avatar-image {
+            width: 512px;
+            height: 512px;
+            object-fit: cover;
+            border-radius: 15px;
+        }
+
+        .download-btn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(40, 167, 69, 0.3);
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .avatar-image {
+                width: 100%;
+                height: auto;
+                max-width: 512px;
+            }
+
+            .style-selector {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎨 AI Avatar Generator</h1>
+            <p>Transform your photos into stunning AI-generated avatars</p>
+        </div>
+
+        <form id="avatarForm">
+            <div class="form-group">
+                <label for="photo">Upload Your Photo</label>
+                <div class="file-upload">
+                    <input type="file" id="photo" name="photo" accept="image/*" required>
+                    <label for="photo" class="file-upload-label" id="fileLabel">
+                        📷 Click to upload or drag & drop
+                        <div class="file-info">Supports JPG, PNG, GIF (max 10MB)</div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Choose Avatar Style</label>
+                <div class="style-selector" id="styleSelector">
+                    <!-- Styles will be loaded dynamically -->
+                </div>
+            </div>
+
+            <button type="submit" class="generate-btn" id="generateBtn">
+                <span class="btn-text">Generate Avatar</span>
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <span>Generating...</span>
+                </div>
+            </button>
+        </form>
+
+        <div class="error" id="errorMessage"></div>
+        <div class="success" id="successMessage"></div>
+
+        <div class="result" id="result">
+            <h3>Your Generated Avatar</h3>
+            <div class="avatar-container">
+                <img id="avatarImage" class="avatar-image" alt="Generated Avatar">
+            </div>
+            <button class="download-btn" id="downloadBtn">Download Avatar</button>
+        </div>
+    </div>
+
+    <script>
+        class AvatarGenerator {
+            constructor() {
+                this.form = document.getElementById('avatarForm');
+                this.fileInput = document.getElementById('photo');
+                this.fileLabel = document.getElementById('fileLabel');
+                this.styleSelector = document.getElementById('styleSelector');
+                this.generateBtn = document.getElementById('generateBtn');
+                this.result = document.getElementById('result');
+                this.avatarImage = document.getElementById('avatarImage');
+                this.downloadBtn = document.getElementById('downloadBtn');
+                this.errorMessage = document.getElementById('errorMessage');
+                this.successMessage = document.getElementById('successMessage');
+                
+                this.selectedStyle = 'cartoon';
+                this.init();
+            }
+
+            async init() {
+                await this.loadStyles();
+                this.setupEventListeners();
+            }
+
+            async loadStyles() {
+                try {
+                    const response = await fetch('/api/styles');
+                    const data = await response.json();
+                    
+                    this.styleSelector.innerHTML = data.styles.map(style => `
+                        <div class="style-option ${style.key === this.selectedStyle ? 'selected' : ''}">
+                            <input type="radio" name="style" value="${style.key}" id="style-${style.key}" ${style.key === this.selectedStyle ? 'checked' : ''}>
+                            <label for="style-${style.key}">${style.name}</label>
+                        </div>
+                    `).join('');
+
+                    // Add event listeners for style selection
+                    this.styleSelector.addEventListener('click', (e) => {
+                        const option = e.target.closest('.style-option');
+                        if (option) {
+                            // Remove selected class from all options
+                            this.styleSelector.querySelectorAll('.style-option').forEach(opt => {
+                                opt.classList.remove('selected');
+                            });
+                            
+                            // Add selected class to clicked option
+                            option.classList.add('selected');
+                            
+                            // Update selected style
+                            const radio = option.querySelector('input[type="radio"]');
+                            if (radio) {
+                                radio.checked = true;
+                                this.selectedStyle = radio.value;
+                            }
+                        }
+                    });
+
+                } catch (error) {
+                    console.error('Error loading styles:', error);
+                    this.showError('Failed to load avatar styles');
+                }
+            }
+
+            setupEventListeners() {
+                // File input change
+                this.fileInput.addEventListener('change', (e) => {
+                    if (e.target.files.length > 0) {
+                        const file = e.target.files[0];
+                        this.fileLabel.classList.add('has-file');
+                        this.fileLabel.innerHTML = `
+                            ✅ ${file.name}
+                            <div class="file-info">${(file.size / 1024 / 1024).toFixed(2)} MB</div>
+                        `;
+                    }
+                });
+
+                // Form submission
+                this.form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.generateAvatar();
+                });
+
+                // Download button
+                this.downloadBtn.addEventListener('click', () => {
+                    this.downloadAvatar();
+                });
+            }
+
+            async generateAvatar() {
+                const formData = new FormData();
+                const file = this.fileInput.files[0];
+                
+                if (!file) {
+                    this.showError('Please select a photo to upload');
+                    return;
+                }
+
+                formData.append('photo', file);
+                formData.append('style', this.selectedStyle);
+
+                this.setLoading(true);
+                this.hideMessages();
+
+                try {
+                    const response = await fetch('/api/avatar', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok && data.success) {
+                        this.avatarImage.src = data.avatar;
+                        this.result.style.display = 'block';
+                        this.showSuccess(data.message);
+                        
+                        // Scroll to result
+                        this.result.scrollIntoView({ behavior: 'smooth' });
+                    } else {
+                        this.showError(data.message || 'Failed to generate avatar');
+                    }
+
+                } catch (error) {
+                    console.error('Avatar generation error:', error);
+                    this.showError('Network error. Please try again.');
+                } finally {
+                    this.setLoading(false);
+                }
+            }
+
+            downloadAvatar() {
+                const link = document.createElement('a');
+                link.href = this.avatarImage.src;
+                link.download = `avatar-${this.selectedStyle}-${Date.now()}.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+
+            setLoading(loading) {
+                this.generateBtn.disabled = loading;
+                const btnText = this.generateBtn.querySelector('.btn-text');
+                const loadingDiv = this.generateBtn.querySelector('.loading');
+                
+                if (loading) {
+                    btnText.style.display = 'none';
+                    loadingDiv.style.display = 'flex';
+                } else {
+                    btnText.style.display = 'block';
+                    loadingDiv.style.display = 'none';
+                }
+            }
+
+            showError(message) {
+                this.errorMessage.textContent = message;
+                this.errorMessage.style.display = 'block';
+                this.successMessage.style.display = 'none';
+            }
+
+            showSuccess(message) {
+                this.successMessage.textContent = message;
+                this.successMessage.style.display = 'block';
+                this.errorMessage.style.display = 'none';
+            }
+
+            hideMessages() {
+                this.errorMessage.style.display = 'none';
+                this.successMessage.style.display = 'none';
+            }
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new AvatarGenerator();
+        });
+    </script>
+</body>
+</html>

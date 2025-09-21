@@ -1,0 +1,117 @@
+<!-- TravelBuddy Translator Widget -->
+<div id="travelbuddy-translator" class="translator-widget">
+    <div class="translator-header">
+        <h4 class="translator-title">
+            <span class="translator-icon">🌍</span>
+            TravelBuddy Translator
+        </h4>
+        <button id="tb-minimize" class="translator-minimize" title="Minimize">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+            </svg>
+        </button>
+    </div>
+    
+    <div class="translator-content">
+        <!-- Language Selection -->
+        <div class="translator-languages">
+            <div class="language-group">
+                <label for="tb-src" class="language-label">From</label>
+                <select id="tb-src" class="language-select">
+                    <option value="auto">Auto-detect</option>
+                    <!-- Languages will be populated by JavaScript -->
+                </select>
+            </div>
+            
+            <button id="tb-swap" class="swap-button" title="Swap languages">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 17l4 4 4-4M12 19v-2m0-10v2m0 0V9m0 10v-2"/>
+                </svg>
+            </button>
+            
+            <div class="language-group">
+                <label for="tb-dst" class="language-label">To</label>
+                <select id="tb-dst" class="language-select">
+                    <!-- Languages will be populated by JavaScript -->
+                </select>
+            </div>
+        </div>
+        
+        <!-- Input Area -->
+        <div class="translator-input-section">
+            <div class="input-container">
+                <textarea 
+                    id="tb-input" 
+                    class="translator-textarea" 
+                    placeholder="Type or speak your message..."
+                    rows="3"
+                ></textarea>
+                <button id="tb-mic" class="mic-button" title="Voice input">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" y1="19" x2="12" y2="23"/>
+                        <line x1="8" y1="23" x2="16" y2="23"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <button id="tb-go" class="translate-button">
+                <span class="translate-text">Translate</span>
+                <svg class="translate-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M7 17L17 7"/>
+                    <path d="M7 7h10v10"/>
+                </svg>
+            </button>
+        </div>
+        
+        <!-- Output Area -->
+        <div class="translator-output-section">
+            <div class="output-container">
+                <div id="tb-output" class="translator-output" placeholder="Translation will appear here...">
+                    Translation will appear here...
+                </div>
+                <button id="tb-tts" class="tts-button" title="Listen to translation" disabled>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <button id="tb-clear" class="clear-button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18"/>
+                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                </svg>
+                Clear
+            </button>
+        </div>
+        
+        <!-- Status Messages -->
+        <div id="tb-status" class="translator-status"></div>
+    </div>
+    
+    <!-- Conversation Mode Toggle -->
+    <div class="translator-footer">
+        <button id="tb-conversation" class="conversation-toggle" title="Conversation mode">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            Conversation Mode
+        </button>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="tb-loading" class="translator-loading hidden">
+    <div class="loading-spinner"></div>
+    <span class="loading-text">Processing...</span>
+</div>
+
+<!-- Toast Notifications -->
+<div id="tb-toast" class="translator-toast hidden">
+    <span id="tb-toast-message"></span>
+    <button id="tb-toast-close" class="toast-close">×</button>
+</div>

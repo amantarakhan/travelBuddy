@@ -27,6 +27,11 @@
   <!-- Custom CSS -->
   <link rel="stylesheet" href="{% static 'planner/style.css' %}">
   <link rel="stylesheet" href="{% static 'travelbuddy/css/world-bg.css' %}?v=3">
+  
+  <!-- Google Translate Widget -->
+  <script>
+    window.GOOGLE_MAPS_API_KEY = '{{ GOOGLE_MAPS_API_KEY }}';
+  </script>
 
   <script>
     tailwind.config = {
@@ -134,7 +139,8 @@
           <a href="#how" class="text-gray-600 hover:text-primary-600 transition-colors duration-300 font-medium">Features</a>
           <a href="#destinations" class="text-gray-600 hover:text-primary-600 transition-colors duration-300 font-medium">Destinations</a>
           <a href="#reviews" class="text-gray-600 hover:text-primary-600 transition-colors duration-300 font-medium">Reviews</a>
-          <a href="#builder" class="text-gray-600 hover:text-primary-600 transition-colors duration-300 font-medium">Build Buddy</a>
+          <a href="{% url 'planner:avatar_generator' %}" class="text-gray-600 hover:text-primary-600 transition-colors duration-300 font-medium">Build TravelBuddy</a>
+          <a href="{% url 'planner:translate_page' %}" class="text-gray-600 hover:text-primary-600 transition-colors duration-300 font-medium">Translate</a>
         </div>
 
         <!-- CTA Button -->
@@ -158,7 +164,8 @@
           <a href="#how" class="block px-3 py-2 text-gray-600 hover:text-primary-600 transition-colors duration-300 font-medium">Features</a>
           <a href="#destinations" class="block px-3 py-2 text-gray-600 hover:text-primary-600 transition-colors duration-300 font-medium">Destinations</a>
           <a href="#reviews" class="block px-3 py-2 text-gray-600 hover:text-primary-600 transition-colors duration-300 font-medium">Reviews</a>
-          <a href="#builder" class="block px-3 py-2 text-gray-600 hover:text-primary-600 transition-colors duration-300 font-medium">Build Buddy</a>
+          <a href="{% url 'planner:avatar_generator' %}" class="block px-3 py-2 text-gray-600 hover:text-primary-600 transition-colors duration-300 font-medium">Build TravelBuddy</a>
+          <a href="{% url 'planner:translate_page' %}" class="block px-3 py-2 text-gray-600 hover:text-primary-600 transition-colors duration-300 font-medium">Translate</a>
         </div>
       </div>
     </div>
@@ -219,7 +226,7 @@
             <li><a href="#how" class="text-gray-400 hover:text-white transition-colors duration-300">Features</a></li>
             <li><a href="#destinations" class="text-gray-400 hover:text-white transition-colors duration-300">Destinations</a></li>
             <li><a href="#reviews" class="text-gray-400 hover:text-white transition-colors duration-300">Reviews</a></li>
-            <li><a href="#builder" class="text-gray-400 hover:text-white transition-colors duration-300">Build Buddy</a></li>
+            <li><a href="{% url 'planner:avatar_generator' %}" class="text-gray-400 hover:text-white transition-colors duration-300">Build TravelBuddy</a></li>
           </ul>
         </div>
 
@@ -283,7 +290,142 @@
     }, 5000);
   </script>
 
-  {% block extra_js %}{% endblock %}
+  {% block extra_js %}  {% endblock %}
+
+  <!-- Floating Fact Card - Only for Map Pages -->
+  {% if destination %}
+  <div id="fact-card" class="fixed bottom-4 right-4 w-72 bg-white rounded-lg shadow-lg border border-gray-200 p-4 hidden z-40">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-lg font-semibold text-gray-800">🌍 Did you know?</h3>
+      <button id="close-fact" class="text-gray-400 hover:text-gray-600 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+    <p id="fact-text" class="text-gray-700 text-sm leading-relaxed mb-4"></p>
+    <div class="flex space-x-2">
+      <button id="another-fact" class="flex-1 bg-primary-500 text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-primary-600 transition-colors">
+        Another
+      </button>
+      <button id="close-fact-btn" class="flex-1 bg-gray-100 text-gray-700 px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-200 transition-colors">
+        Close
+      </button>
+    </div>
+  </div>
+  {% endif %}
+
+
+  <!-- Fact Card JavaScript - Only for Map Pages -->
+  {% if destination %}
+  <script>
+    // Travel facts by country
+    const factsByCountry = {
+      'jordan': [
+        'Petra, the "Rose City," was carved directly into vibrant red, white, and pink sandstone cliffs and served as the capital of the Nabataean empire.',
+        'The Dead Sea is so salty that you can float effortlessly on its surface - it\'s nearly impossible to sink!',
+        'Wadi Rum, also known as the "Valley of the Moon," is a stunning desert landscape that has been used as a filming location for movies like "The Martian."'
+      ],
+      'italy': [
+        'Italy has more UNESCO World Heritage Sites than any other country in the world, with 58 recognized sites.',
+        'Pizza was invented in Naples, and the original Margherita pizza was created in 1889 to honor Queen Margherita of Savoy.',
+        'Venice is built on 118 small islands connected by 400 bridges and 170 canals - it\'s slowly sinking into the Adriatic Sea.'
+      ],
+      'spain': [
+        'Spain is home to the world\'s second most visited museum - the Prado Museum in Madrid, after the Louvre.',
+        'The Camino de Santiago pilgrimage route has been walked by millions of pilgrims for over 1,000 years.',
+        'La Tomatina festival in Buñol sees thousands of people throwing over 100 tons of tomatoes at each other in just one hour.'
+      ],
+      'france': [
+        'The Eiffel Tower was originally built as a temporary exhibit for the 1889 World\'s Fair and was almost torn down.',
+        'France produces over 1,000 different types of cheese, making it the cheese capital of the world.',
+        'The Louvre Pyramid in Paris is made of 673 glass segments and was controversial when first built in 1989.'
+      ],
+      'japan': [
+        'Japan has over 5 million vending machines - more than anywhere else in the world, selling everything from hot coffee to fresh eggs.',
+        'The bullet train (Shinkansen) has never had a fatal accident in over 50 years of operation.',
+        'Tokyo has the most Michelin-starred restaurants of any city in the world, with over 200 starred establishments.'
+      ],
+      'thailand': [
+        'Bangkok\'s full ceremonial name is the longest place name in the world at 168 characters.',
+        'Thailand is the only Southeast Asian country never colonized by European powers.',
+        'The floating markets of Thailand, like Damnoen Saduak, have been operating for over 100 years.'
+      ],
+      'germany': [
+        'Germany has over 1,500 different types of sausage and 5,000 different types of bread.',
+        'The Autobahn has no general speed limit, making it famous for high-speed driving.',
+        'Oktoberfest actually starts in September and lasts for 16-18 days, attracting over 6 million visitors annually.'
+      ],
+      'greece': [
+        'Greece has over 6,000 islands, but only 227 are inhabited.',
+        'The Greek alphabet is over 2,500 years old and was the first to use vowels.',
+        'Santorini\'s white-washed buildings aren\'t just for aesthetics - the white paint reflects the intense Mediterranean sun.'
+      ]
+    };
+
+    // Fact Card functionality - Map Page Only
+    document.addEventListener('DOMContentLoaded', function() {
+      const factCard = document.getElementById('fact-card');
+      const factText = document.getElementById('fact-text');
+      const anotherBtn = document.getElementById('another-fact');
+      const closeBtn = document.getElementById('close-fact');
+      const closeBtn2 = document.getElementById('close-fact-btn');
+      
+      let currentCountry = null;
+      let currentFactIndex = 0;
+      let currentFacts = [];
+
+      // Get destination from Django template context
+      const destination = '{{ destination }}';
+      
+      // Show fact card
+      function showFactCard(country) {
+        if (factsByCountry[country]) {
+          currentCountry = country;
+          currentFacts = factsByCountry[country];
+          currentFactIndex = 0;
+          factText.textContent = currentFacts[currentFactIndex];
+          factCard.classList.remove('hidden');
+          factCard.classList.add('animate-scale-in');
+        }
+      }
+
+      // Hide fact card
+      function hideFactCard() {
+        factCard.classList.add('hidden');
+        factCard.classList.remove('animate-scale-in');
+      }
+
+      // Show next fact
+      function showNextFact() {
+        if (currentFacts.length > 1) {
+          currentFactIndex = (currentFactIndex + 1) % currentFacts.length;
+          factText.textContent = currentFacts[currentFactIndex];
+        }
+      }
+
+      // Check for destination and show fact card
+      if (destination && factsByCountry[destination]) {
+        // Delay showing the card slightly for better UX
+        setTimeout(() => {
+          showFactCard(destination);
+        }, 1000);
+      }
+
+      // Event listeners
+      anotherBtn.addEventListener('click', showNextFact);
+      closeBtn.addEventListener('click', hideFactCard);
+      closeBtn2.addEventListener('click', hideFactCard);
+
+      // Hide card when clicking outside
+      document.addEventListener('click', function(e) {
+        if (!factCard.contains(e.target) && !factCard.classList.contains('hidden')) {
+          hideFactCard();
+        }
+      });
+    });
+  </script>
+  {% endif %}
 </body>
 </html>
 

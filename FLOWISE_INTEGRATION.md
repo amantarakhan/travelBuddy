@@ -12,7 +12,7 @@ Set these environment variables to enable the Flowise integration:
 
 ```bash
 # Required for Flowise AI
-FLOWISE_API_URL=https://cloud.flowiseai.com/api/v1/prediction/74b06642-4866-4053-afb4-a936e5ba4536
+FLOWISE_API_URL=https://cloud.flowiseai.com/api/v1/prediction/b05a3fca-0844-46af-9570-848d0caa9ec5
 FLOWISE_API_KEY=your_flowise_api_key_here
 
 # Optional for enhanced geocoding

@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Avatar Gallery - TravelBuddy{% endblock %}
+
+{% block content %}
+<main id="main-content">
+  <!-- Hero Section -->
+  <section class="relative py-20 bg-gradient-to-br from-primary-50 to-accent-50 world-section">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div class="animate-fade-in-up">
+        <!-- Main Heading -->
+        <h1 class="text-5xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight">
+          Your
+          <span class="bg-gradient-to-r from-primary-600 to-accent-600 bg-clip-text text-transparent">
+            Avatar Gallery
+          </span>
+        </h1>
+
+        <!-- Subheading -->
+        <p class="text-xl md:text-2xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
+          Choose your favorite cartoon style and download your avatar!
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Avatar Gallery Section -->
+  <section class="py-20 bg-white world-section">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Original Photo -->
+      <div class="mb-16">
+        <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Original Photo</h2>
+        <div class="max-w-md mx-auto">
+          <img src="{{ avatar.original_photo.url }}" 
+               alt="Original photo" 
+               class="w-full h-auto rounded-2xl shadow-xl">
+        </div>
+      </div>
+
+      <!-- Generated Avatars -->
+      <div class="mb-16">
+        <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Generated Avatars</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          
+          <!-- Cartoon Style -->
+          {% if avatar.cartoon_avatar %}
+          <div class="avatar-card bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2">
+            <div class="p-6">
+              <div class="w-full h-64 bg-gradient-to-br from-blue-100 to-purple-100 rounded-xl mb-4 overflow-hidden">
+                <img src="{{ avatar.cartoon_avatar.url }}" 
+                     alt="Cartoon Avatar" 
+                     class="w-full h-full object-cover">
+              </div>
+              <h3 class="text-xl font-bold text-gray-900 mb-2">Cartoon Style</h3>
+              <p class="text-gray-600 text-sm mb-4">Classic cartoon character with vibrant colors</p>
+              <button onclick="downloadAvatar('{{ avatar.cartoon_avatar.url }}', 'cartoon')" 
+                      class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-2 rounded-full font-semibold hover:from-blue-600 hover:to-purple-700 transition-all duration-300">
+                Download
+              </button>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Anime Style -->
+          {% if avatar.anime_avatar %}
+          <div class="avatar-card bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2">
+            <div class="p-6">
+              <div class="w-full h-64 bg-gradient-to-br from-pink-100 to-red-100 rounded-xl mb-4 overflow-hidden">
+                <img src="{{ avatar.anime_avatar.url }}" 
+                     alt="Anime Avatar" 
+                     class="w-full h-full object-cover">
+              </div>
+              <h3 class="text-xl font-bold text-gray-900 mb-2">Anime Style</h3>
+              <p class="text-gray-600 text-sm mb-4">Japanese animation style with large eyes</p>
+              <button onclick="downloadAvatar('{{ avatar.anime_avatar.url }}', 'anime')" 
+                      class="w-full bg-gradient-to-r from-pink-500 to-red-600 text-white px-4 py-2 rounded-full font-semibold hover:from-pink-600 hover:to-red-700 transition-all duration-300">
+                Download
+              </button>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Pixar Style -->
+          {% if avatar.pixar_avatar %}
+          <div class="avatar-card bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2">
+            <div class="p-6">
+              <div class="w-full h-64 bg-gradient-to-br from-green-100 to-blue-100 rounded-xl mb-4 overflow-hidden">
+                <img src="{{ avatar.pixar_avatar.url }}" 
+                     alt="Pixar Avatar" 
+                     class="w-full h-full object-cover">
+              </div>
+              <h3 class="text-xl font-bold text-gray-900 mb-2">Pixar Style</h3>
+              <p class="text-gray-600 text-sm mb-4">3D animated character like Pixar movies</p>
+              <button onclick="downloadAvatar('{{ avatar.pixar_avatar.url }}', 'pixar')" 
+                      class="w-full bg-gradient-to-r from-green-500 to-blue-600 text-white px-4 py-2 rounded-full font-semibold hover:from-green-600 hover:to-blue-700 transition-all duration-300">
+                Download
+              </button>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Disney Style -->
+          {% if avatar.disney_avatar %}
+          <div class="avatar-card bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2">
+            <div class="p-6">
+              <div class="w-full h-64 bg-gradient-to-br from-yellow-100 to-orange-100 rounded-xl mb-4 overflow-hidden">
+                <img src="{{ avatar.disney_avatar.url }}" 
+                     alt="Disney Avatar" 
+                     class="w-full h-full object-cover">
+              </div>
+              <h3 class="text-xl font-bold text-gray-900 mb-2">Disney Style</h3>
+              <p class="text-gray-600 text-sm mb-4">Classic Disney animation style</p>
+              <button onclick="downloadAvatar('{{ avatar.disney_avatar.url }}', 'disney')" 
+                      class="w-full bg-gradient-to-r from-yellow-500 to-orange-600 text-white px-4 py-2 rounded-full font-semibold hover:from-yellow-600 hover:to-orange-700 transition-all duration-300">
+                Download
+              </button>
+            </div>
+          </div>
+          {% endif %}
+
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="text-center">
+        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+          <a href="{% url 'planner:avatar_generator' %}" 
+             class="bg-gradient-to-r from-primary-500 to-primary-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:from-primary-600 hover:to-primary-700 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-2xl">
+            Create New Avatar
+          </a>
+          
+          <a href="{% url 'planner:home' %}" 
+             class="bg-white border-2 border-primary-500 text-primary-600 px-8 py-4 rounded-full font-semibold text-lg hover:bg-primary-50 transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl">
+            Back to Home
+          </a>
+        </div>
+      </div>
+
+      <!-- Share Section -->
+      <div class="mt-16 bg-gray-50 rounded-2xl p-8">
+        <h3 class="text-2xl font-bold text-gray-900 mb-4 text-center">Share Your Avatar</h3>
+        <p class="text-gray-600 text-center mb-6">Show off your cartoon avatar to friends and family!</p>
+        
+        <div class="flex justify-center space-x-4">
+          <button onclick="shareAvatar()" 
+                  class="bg-blue-500 text-white px-6 py-3 rounded-full font-semibold hover:bg-blue-600 transition-all duration-300 flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z"></path>
+            </svg>
+            Share
+          </button>
+          
+          <button onclick="copyLink()" 
+                  class="bg-gray-500 text-white px-6 py-3 rounded-full font-semibold hover:bg-gray-600 transition-all duration-300 flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+            </svg>
+            Copy Link
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function downloadAvatar(url, style) {
+    // Create a temporary link element
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `avatar_${style}_${Date.now()}.jpg`;
+    link.target = '_blank';
+    
+    // Trigger download
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    // Show success message
+    showToast(`${style.charAt(0).toUpperCase() + style.slice(1)} avatar downloaded!`);
+}
+
+function shareAvatar() {
+    if (navigator.share) {
+        navigator.share({
+            title: 'My Cartoon Avatar - TravelBuddy',
+            text: 'Check out my cartoon avatar created with TravelBuddy!',
+            url: window.location.href
+        });
+    } else {
+        // Fallback to copying link
+        copyLink();
+    }
+}
+
+function copyLink() {
+    navigator.clipboard.writeText(window.location.href).then(() => {
+        showToast('Link copied to clipboard!');
+    });
+}
+
+function showToast(message) {
+    // Create toast element
+    const toast = document.createElement('div');
+    toast.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300';
+    toast.innerHTML = `
+        <div class="flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+            </svg>
+            ${message}
+        </div>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // Animate in
+    setTimeout(() => {
+        toast.classList.remove('translate-x-full');
+    }, 100);
+    
+    // Remove after 3 seconds
+    setTimeout(() => {
+        toast.classList.add('translate-x-full');
+        setTimeout(() => {
+            document.body.removeChild(toast);
+        }, 300);
+    }, 3000);
+}
+
+// Add hover effects to avatar cards
+document.addEventListener('DOMContentLoaded', function() {
+    const avatarCards = document.querySelectorAll('.avatar-card');
+    
+    avatarCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-8px) scale(1.02)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+        });
+    });
+});
+</script>
+{% endblock %}

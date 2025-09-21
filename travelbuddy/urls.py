@@ -16,12 +16,24 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.conf import settings
+from django.conf.urls.static import static
+from travelbuddy.api.translate import translate_text, speech_to_text, text_to_speech, get_supported_languages
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("planner.urls")),
     path("short/", include("shortener.urls")),
+    # Translation API endpoints
+    path("api/translate/", translate_text, name="api_translate"),
+    path("api/speech_to_text/", speech_to_text, name="api_stt"),
+    path("api/text_to_speech/", text_to_speech, name="api_tts"),
+    path("api/languages/", get_supported_languages, name="api_languages"),
 ]
+
+# Serve media files during development
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 
 

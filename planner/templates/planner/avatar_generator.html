@@ -1,0 +1,393 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Avatar Generator - TravelBuddy{% endblock %}
+
+{% block content %}
+<main id="main-content">
+  <!-- Hero Section -->
+  <section class="relative py-20 bg-gradient-to-br from-primary-50 to-accent-50 world-section">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div class="animate-fade-in-up">
+        <!-- Main Heading -->
+        <h1 class="text-5xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight">
+          Create Your
+          <span class="bg-gradient-to-r from-primary-600 to-accent-600 bg-clip-text text-transparent">
+            Cartoon Avatar
+          </span>
+        </h1>
+
+        <!-- Subheading -->
+        <p class="text-xl md:text-2xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
+          Upload your photo and transform it into a cute cartoon character using AI magic!
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Avatar Generator Section -->
+  <section class="py-20 bg-white world-section">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+          Upload Your Photo
+        </h2>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+          Choose a clear photo of yourself and we'll generate multiple cartoon styles for you to choose from.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-8 shadow-xl world-card">
+        <!-- Upload Form -->
+        <form id="avatar-form" enctype="multipart/form-data" class="space-y-8">
+          {% csrf_token %}
+          
+          <!-- Photo Upload Area -->
+          <div class="border-2 border-dashed border-gray-300 rounded-2xl p-12 text-center hover:border-primary-500 transition-colors duration-300">
+            <div id="upload-area" class="cursor-pointer">
+              <div class="mx-auto w-24 h-24 bg-primary-100 rounded-full flex items-center justify-center mb-6">
+                <svg class="w-12 h-12 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                </svg>
+              </div>
+              <h3 class="text-xl font-semibold text-gray-900 mb-2">Drop your photo here</h3>
+              <p class="text-gray-600 mb-4">or click to browse</p>
+              <p class="text-sm text-gray-500">Supports JPG, PNG, GIF up to 10MB</p>
+            </div>
+            
+            <input type="file" id="photo-input" name="photo" accept="image/*" class="hidden" required>
+            
+            <!-- Preview Area -->
+            <div id="preview-area" class="hidden mt-6">
+              <img id="preview-image" class="mx-auto max-w-xs max-h-64 rounded-lg shadow-lg" alt="Preview">
+              <p class="text-sm text-gray-600 mt-2">Ready to transform!</p>
+            </div>
+          </div>
+
+          <!-- Style Selection -->
+          <div class="bg-gray-50 rounded-2xl p-6">
+            <h3 class="text-xl font-semibold text-gray-900 mb-4">Choose Your Style</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <label class="relative cursor-pointer">
+                <input type="radio" name="style" value="cartoon" class="sr-only" checked>
+                <div class="avatar-style-option border-2 border-transparent hover:border-primary-500 rounded-lg p-4 text-center transition-all duration-300">
+                  <div class="w-16 h-16 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full mx-auto mb-2 flex items-center justify-center">
+                    <span class="text-white font-bold text-sm">🎨</span>
+                  </div>
+                  <p class="text-sm font-medium text-gray-900">Cartoon</p>
+                  <p class="text-xs text-gray-500">Classic cartoon style</p>
+                </div>
+              </label>
+              
+              <label class="relative cursor-pointer">
+                <input type="radio" name="style" value="anime" class="sr-only">
+                <div class="avatar-style-option border-2 border-transparent hover:border-primary-500 rounded-lg p-4 text-center transition-all duration-300">
+                  <div class="w-16 h-16 bg-gradient-to-br from-pink-400 to-red-500 rounded-full mx-auto mb-2 flex items-center justify-center">
+                    <span class="text-white font-bold text-sm">🌸</span>
+                  </div>
+                  <p class="text-sm font-medium text-gray-900">Anime</p>
+                  <p class="text-xs text-gray-500">Japanese animation style</p>
+                </div>
+              </label>
+              
+              <label class="relative cursor-pointer">
+                <input type="radio" name="style" value="pixar" class="sr-only">
+                <div class="avatar-style-option border-2 border-transparent hover:border-primary-500 rounded-lg p-4 text-center transition-all duration-300">
+                  <div class="w-16 h-16 bg-gradient-to-br from-green-400 to-blue-500 rounded-full mx-auto mb-2 flex items-center justify-center">
+                    <span class="text-white font-bold text-sm">🎬</span>
+                  </div>
+                  <p class="text-sm font-medium text-gray-900">Pixar</p>
+                  <p class="text-xs text-gray-500">3D animated style</p>
+                </div>
+              </label>
+              
+              <label class="relative cursor-pointer">
+                <input type="radio" name="style" value="disney" class="sr-only">
+                <div class="avatar-style-option border-2 border-transparent hover:border-primary-500 rounded-lg p-4 text-center transition-all duration-300">
+                  <div class="w-16 h-16 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full mx-auto mb-2 flex items-center justify-center">
+                    <span class="text-white font-bold text-sm">🏰</span>
+                  </div>
+                  <p class="text-sm font-medium text-gray-900">Disney</p>
+                  <p class="text-xs text-gray-500">Classic Disney style</p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Generate Button -->
+          <div class="text-center">
+            <button type="submit" id="generate-btn" 
+                    class="bg-gradient-to-r from-primary-500 to-primary-600 text-white px-12 py-4 rounded-full font-semibold text-lg hover:from-primary-600 hover:to-primary-700 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-2xl disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                    disabled>
+              <span id="btn-text">Select a photo first</span>
+              <svg id="btn-icon" class="w-5 h-5 ml-2 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Features Section -->
+      <div class="mt-20 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="text-center">
+          <div class="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold text-gray-900 mb-2">AI-Powered</h3>
+          <p class="text-gray-600">Advanced AI technology creates stunning cartoon avatars from your photos</p>
+        </div>
+        
+        <div class="text-center">
+          <div class="w-16 h-16 bg-accent-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-accent-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zM21 5a2 2 0 00-2-2h-4a2 2 0 00-2 2v12a4 4 0 004 4h4a2 2 0 002-2V5z"></path>
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold text-gray-900 mb-2">Multiple Styles</h3>
+          <p class="text-gray-600">Choose from Cartoon, Anime, Pixar, and Disney styles</p>
+        </div>
+        
+        <div class="text-center">
+          <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold text-gray-900 mb-2">High Quality</h3>
+          <p class="text-gray-600">Get high-resolution avatars perfect for profiles and sharing</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Success Modal -->
+<div id="success-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl p-8 max-w-md w-full text-center">
+    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+      <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+      </svg>
+    </div>
+    <h3 class="text-xl font-semibold text-gray-900 mb-2">Avatar Generated!</h3>
+    <p class="text-gray-600 mb-6">Your cartoon avatar has been created successfully!</p>
+    <button id="view-gallery-btn" 
+            class="bg-gradient-to-r from-primary-500 to-primary-600 text-white px-6 py-3 rounded-full font-semibold hover:from-primary-600 hover:to-primary-700 transition-all duration-300">
+      View Gallery
+    </button>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.avatar-style-option {
+    transition: all 0.3s ease;
+}
+
+.avatar-style-option.selected {
+    border-color: #3b82f6 !important;
+    background-color: #eff6ff !important;
+    transform: scale(1.05);
+}
+
+.avatar-style-option.selected::after {
+    content: '✓';
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #3b82f6;
+    color: white;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.avatar-style-option {
+    position: relative;
+}
+
+/* Initial selection state */
+.avatar-style-option:has(input[value="cartoon"]:checked) {
+    border-color: #3b82f6 !important;
+    background-color: #eff6ff !important;
+}
+
+.avatar-style-option:has(input[value="cartoon"]:checked)::after {
+    content: '✓';
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #3b82f6;
+    color: white;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: bold;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadArea = document.getElementById('upload-area');
+    const photoInput = document.getElementById('photo-input');
+    const previewArea = document.getElementById('preview-area');
+    const previewImage = document.getElementById('preview-image');
+    const generateBtn = document.getElementById('generate-btn');
+    const btnText = document.getElementById('btn-text');
+    const btnIcon = document.getElementById('btn-icon');
+    const avatarForm = document.getElementById('avatar-form');
+    const successModal = document.getElementById('success-modal');
+    const viewGalleryBtn = document.getElementById('view-gallery-btn');
+    
+    let selectedFile = null;
+    
+    // Upload area click
+    uploadArea.addEventListener('click', () => {
+        photoInput.click();
+    });
+    
+    // File input change
+    photoInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            selectedFile = file;
+            
+            // Show preview
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImage.src = e.target.result;
+                uploadArea.classList.add('hidden');
+                previewArea.classList.remove('hidden');
+                
+                // Enable generate button
+                generateBtn.disabled = false;
+                btnText.textContent = 'Generate Avatar';
+                btnIcon.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+    
+    // Style selection
+    document.querySelectorAll('input[name="style"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            // Remove selected class from all options
+            document.querySelectorAll('.avatar-style-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Add selected class to the chosen option
+            if (this.checked) {
+                const option = this.nextElementSibling;
+                option.classList.add('selected');
+            }
+        });
+    });
+    
+    // Initialize the first option as selected
+    const firstRadio = document.querySelector('input[name="style"][value="cartoon"]');
+    if (firstRadio) {
+        firstRadio.checked = true;
+        const firstOption = firstRadio.nextElementSibling;
+        firstOption.classList.add('selected');
+    }
+    
+    // Form submission
+    avatarForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        if (!selectedFile) {
+            alert('Please select a photo first');
+            return;
+        }
+        
+        // Show loading state
+        generateBtn.disabled = true;
+        btnText.textContent = 'Generating...';
+        btnIcon.innerHTML = '<svg class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>';
+        
+        // Get selected style
+        const selectedStyle = document.querySelector('input[name="style"]:checked');
+        if (!selectedStyle) {
+            alert('Please select a style');
+            return;
+        }
+        
+        // Create form data
+        const formData = new FormData();
+        formData.append('photo', selectedFile);
+        formData.append('style', selectedStyle.value);
+        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+        
+        // Submit to API
+        fetch('/api/avatar/', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Store avatar ID for gallery
+                viewGalleryBtn.onclick = () => {
+                    window.location.href = `/avatar/${data.avatar_id}/`;
+                };
+                
+                // Show success modal
+                successModal.classList.remove('hidden');
+            } else {
+                alert('Error: ' + (data.error || 'Failed to generate avatar'));
+                // Reset button
+                generateBtn.disabled = false;
+                btnText.textContent = 'Generate Avatar';
+                btnIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error: Failed to generate avatar');
+            // Reset button
+            generateBtn.disabled = false;
+            btnText.textContent = 'Generate Avatar';
+            btnIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>';
+        });
+    });
+    
+    // Drag and drop
+    uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        this.classList.add('border-primary-500', 'bg-primary-50');
+    });
+    
+    uploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        this.classList.remove('border-primary-500', 'bg-primary-50');
+    });
+    
+    uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        this.classList.remove('border-primary-500', 'bg-primary-50');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            photoInput.files = files;
+            photoInput.dispatchEvent(new Event('change'));
+        }
+    });
+});
+</script>
+{% endblock %}

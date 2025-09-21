@@ -52,4 +52,53 @@ class Itinerary(models.Model):
     def __str__(self) -> str:
         return f"Itinerary for trip {self.trip_id}"
 
+
+class Avatar(models.Model):
+    """Model to store user avatars generated from photos."""
+    
+    STYLE_CHOICES = [
+        ('cartoon', 'Cartoon'),
+        ('anime', 'Anime'),
+        ('pixar', 'Pixar'),
+        ('disney', 'Disney'),
+    ]
+    
+    # Original photo
+    original_photo = models.ImageField(upload_to='avatars/original/')
+    
+    # Generated avatar styles
+    cartoon_avatar = models.ImageField(upload_to='avatars/cartoon/', null=True, blank=True)
+    anime_avatar = models.ImageField(upload_to='avatars/anime/', null=True, blank=True)
+    pixar_avatar = models.ImageField(upload_to='avatars/pixar/', null=True, blank=True)
+    disney_avatar = models.ImageField(upload_to='avatars/disney/', null=True, blank=True)
+    
+    # Metadata
+    preferred_style = models.CharField(max_length=20, choices=STYLE_CHOICES, default='cartoon')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    # Processing status
+    is_processing = models.BooleanField(default=False)
+    processing_completed = models.BooleanField(default=False)
+    error_message = models.TextField(blank=True)
+    
+    def __str__(self) -> str:
+        return f"Avatar {self.id} - {self.preferred_style} style"
+    
+    def get_avatar_url(self, style: str = None) -> str:
+        """Get the URL for a specific avatar style."""
+        style = style or self.preferred_style
+        avatar_field = getattr(self, f"{style}_avatar", None)
+        if avatar_field:
+            return avatar_field.url
+        return ""
+    
+    def get_available_styles(self) -> list:
+        """Get list of available avatar styles."""
+        styles = []
+        for style, _ in self.STYLE_CHOICES:
+            if getattr(self, f"{style}_avatar", None):
+                styles.append(style)
+        return styles
+
 # Create your models here.

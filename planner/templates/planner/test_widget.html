@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Widget Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        .test-content {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .debug-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-content">
+        <h1>Translation Widget Test</h1>
+        <p>This page tests if the Google Translate widget appears.</p>
+        
+        <div class="debug-info">
+            <h3>Debug Information:</h3>
+            <p id="debug-output">Loading...</p>
+        </div>
+        
+        <p>Look for a floating blue circular button in the bottom-right corner of the page.</p>
+        <p>If you see it, click it to open the translation panel.</p>
+    </div>
+
+    <!-- Google Maps API Key -->
+    <script>
+        window.GOOGLE_MAPS_API_KEY = 'AIzaSyC_HmzcuWbU7rqIzlgoksRo-7iK60y1xaQ';
+    </script>
+
+    <!-- Google Translate Widget -->
+    <script src="/static/travelbuddy/js/google-translate-widget.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const debugOutput = document.getElementById('debug-output');
+            debugOutput.innerHTML = `
+                <strong>Page loaded at:</strong> ${new Date().toLocaleTimeString()}<br>
+                <strong>API Key:</strong> ${window.GOOGLE_MAPS_API_KEY}<br>
+                <strong>Widget:</strong> ${window.translateWidget ? 'Initialized' : 'Not initialized'}<br>
+                <strong>Widget Element:</strong> ${document.getElementById('google-translate-widget') ? 'Found in DOM' : 'Not found in DOM'}
+            `;
+            
+            // Check every second for the widget
+            let checkCount = 0;
+            const checkWidget = setInterval(() => {
+                checkCount++;
+                const widget = document.getElementById('google-translate-widget');
+                if (widget) {
+                    debugOutput.innerHTML += `<br><strong>Widget found after ${checkCount} seconds!</strong>`;
+                    clearInterval(checkWidget);
+                } else if (checkCount > 10) {
+                    debugOutput.innerHTML += `<br><strong>Widget not found after 10 seconds.</strong>`;
+                    clearInterval(checkWidget);
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

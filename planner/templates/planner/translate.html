@@ -1,0 +1,745 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Translate - TravelBuddy{% endblock %}
+
+{% block extra_css %}
+<style>
+    .translate-page {
+        min-height: calc(100vh - 64px);
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 40px 0;
+    }
+    
+    /* Ensure the floating translate widget is visible and doesn't overlap footer */
+    #google-translate-widget {
+        z-index: 9999 !important;
+        position: fixed !important;
+        bottom: 80px !important;
+        right: 20px !important;
+    }
+    
+    /* Add padding to footer to prevent overlap */
+    footer {
+        padding-bottom: 100px !important;
+    }
+    
+    /* Ensure widget is always visible and not hidden */
+    #google-translate-widget * {
+        visibility: visible !important;
+        display: block !important;
+        opacity: 1 !important;
+    }
+    
+    /* Prevent any CSS from hiding the widget */
+    body #google-translate-widget {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+    }
+    
+    .translate-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+    
+    .translate-header {
+        text-align: center;
+        color: white;
+        margin-bottom: 40px;
+    }
+    
+    .translate-header h1 {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 16px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .translate-header p {
+        font-size: 1.25rem;
+        opacity: 0.9;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .translate-main {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        min-height: 600px;
+    }
+    
+    .translate-panel {
+        padding: 40px;
+        border-right: 1px solid #e5e7eb;
+    }
+    
+    .translate-panel:last-child {
+        border-right: none;
+    }
+    
+    .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+    }
+    
+    .panel-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #1f2937;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .lang-flag {
+        font-size: 1.5rem;
+    }
+    
+    .language-selector {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #f8fafc;
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+    }
+    
+    .language-selector select {
+        background: none;
+        border: none;
+        font-size: 14px;
+        font-weight: 500;
+        color: #374151;
+        cursor: pointer;
+    }
+    
+    .language-selector select:focus {
+        outline: none;
+    }
+    
+    .text-area {
+        width: 100%;
+        min-height: 300px;
+        padding: 20px;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        font-size: 16px;
+        line-height: 1.6;
+        resize: vertical;
+        font-family: inherit;
+        transition: border-color 0.2s ease;
+    }
+    
+    .text-area:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .panel-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+        justify-content: flex-end;
+    }
+    
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: white;
+        color: #374151;
+    }
+    
+    .action-btn:hover {
+        background: #f9fafb;
+        border-color: #9ca3af;
+    }
+    
+    .action-btn.primary {
+        background: #667eea;
+        color: white;
+        border-color: #667eea;
+    }
+    
+    .action-btn.primary:hover {
+        background: #5a67d8;
+        border-color: #5a67d8;
+    }
+    
+    .action-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .swap-languages {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: white;
+        border: 2px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .swap-languages:hover {
+        border-color: #667eea;
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.2);
+    }
+    
+    .features-section {
+        background: white;
+        margin-top: 40px;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+    }
+    
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        margin-top: 30px;
+    }
+    
+    .feature-card {
+        text-align: center;
+        padding: 30px 20px;
+        border-radius: 16px;
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        transition: transform 0.2s ease;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-4px);
+    }
+    
+    .feature-icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 24px;
+    }
+    
+    .feature-card h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 12px;
+    }
+    
+    .feature-card p {
+        color: #6b7280;
+        line-height: 1.6;
+    }
+    
+    @media (max-width: 768px) {
+        .translate-main {
+            grid-template-columns: 1fr;
+        }
+        
+        .translate-panel {
+            border-right: none;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .translate-panel:last-child {
+            border-bottom: none;
+        }
+        
+        .swap-languages {
+            position: static;
+            transform: none;
+            margin: 20px auto;
+        }
+        
+        .translate-header h1 {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="translate-page">
+    <div class="translate-container">
+        <!-- Header -->
+        <div class="translate-header">
+            <h1>Translate</h1>
+            <p>Break down language barriers and communicate effortlessly with our AI-powered translation service</p>
+        </div>
+        
+        <!-- Main Translation Interface -->
+        <div class="translate-main" style="position: relative;">
+            <!-- Source Panel -->
+            <div class="translate-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="lang-flag">🇺🇸</span>
+                        <span>English</span>
+                    </div>
+                    <div class="language-selector">
+                        <select id="source-lang">
+                            <option value="auto">Detect language</option>
+                            <option value="en" selected>🇺🇸 English</option>
+                            <option value="es">🇪🇸 Spanish</option>
+                            <option value="fr">🇫🇷 French</option>
+                            <option value="de">🇩🇪 German</option>
+                            <option value="it">🇮🇹 Italian</option>
+                            <option value="pt">🇵🇹 Portuguese</option>
+                            <option value="ru">🇷🇺 Russian</option>
+                            <option value="ja">🇯🇵 Japanese</option>
+                            <option value="ko">🇰🇷 Korean</option>
+                            <option value="zh">🇨🇳 Chinese</option>
+                            <option value="ar">🇸🇦 Arabic</option>
+                            <option value="hi">🇮🇳 Hindi</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <textarea 
+                    id="source-text" 
+                    class="text-area" 
+                    placeholder="Enter text to translate..."
+                    autofocus
+                ></textarea>
+                
+                <div class="panel-actions">
+                    <button id="clear-source" class="action-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                        </svg>
+                        Clear
+                    </button>
+                    <button id="voice-input" class="action-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                        </svg>
+                        Voice
+                    </button>
+                    <button id="translate-btn" class="action-btn primary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M8 3l4 8 4-8M8 21l4-8 4 8"></path>
+                        </svg>
+                        Translate
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Swap Button -->
+            <div class="swap-languages" id="swap-languages">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 3h5v5M21 3l-6 6M8 21H3v-5M3 21l6-6"></path>
+                </svg>
+            </div>
+            
+            <!-- Target Panel -->
+            <div class="translate-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="lang-flag">🇪🇸</span>
+                        <span>Spanish</span>
+                    </div>
+                    <div class="language-selector">
+                        <select id="target-lang">
+                            <option value="en">🇺🇸 English</option>
+                            <option value="es" selected>🇪🇸 Spanish</option>
+                            <option value="fr">🇫🇷 French</option>
+                            <option value="de">🇩🇪 German</option>
+                            <option value="it">🇮🇹 Italian</option>
+                            <option value="pt">🇵🇹 Portuguese</option>
+                            <option value="ru">🇷🇺 Russian</option>
+                            <option value="ja">🇯🇵 Japanese</option>
+                            <option value="ko">🇰🇷 Korean</option>
+                            <option value="zh">🇨🇳 Chinese</option>
+                            <option value="ar">🇸🇦 Arabic</option>
+                            <option value="hi">🇮🇳 Hindi</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div id="target-text" class="text-area" style="background: #f8fafc; color: #6b7280;">
+                    Translation will appear here...
+                </div>
+                
+                <div class="panel-actions">
+                    <button id="copy-translation" class="action-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        Copy
+                    </button>
+                    <button id="speak-translation" class="action-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                        Speak
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Features Section -->
+        <div class="features-section">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h2 style="font-size: 2rem; font-weight: 700; color: #1f2937; margin-bottom: 16px;">
+                    Powerful Translation Features
+                </h2>
+                <p style="color: #6b7280; font-size: 1.125rem; max-width: 600px; margin: 0 auto;">
+                    Experience professional-grade translation with advanced AI technology
+                </p>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"></path>
+                            <path d="M8 12l2 2 4-4"></path>
+                        </svg>
+                    </div>
+                    <h3>Real-time Translation</h3>
+                    <p>Get instant translations as you type with our advanced AI technology</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                        </svg>
+                    </div>
+                    <h3>Voice Input</h3>
+                    <p>Speak naturally and have your words translated instantly</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                    </div>
+                    <h3>Text-to-Speech</h3>
+                    <p>Hear your translations pronounced correctly in the target language</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7,10 12,15 17,10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                    </div>
+                    <h3>Page Translation</h3>
+                    <p>Translate entire web pages with a single click</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14,2 14,8 20,8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10,9 9,9 8,9"></polyline>
+                        </svg>
+                    </div>
+                    <h3>Copy & Share</h3>
+                    <p>Easily copy translations and share them across platforms</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                        </svg>
+                    </div>
+                    <h3>20+ Languages</h3>
+                    <p>Support for major world languages with high accuracy</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Debug: Check if the translate widget is loaded
+    console.log('Translate page loaded');
+    console.log('Google Maps API Key:', window.GOOGLE_MAPS_API_KEY);
+    console.log('Translate widget:', window.translateWidget);
+    const sourceText = document.getElementById('source-text');
+    const targetText = document.getElementById('target-text');
+    const sourceLang = document.getElementById('source-lang');
+    const targetLang = document.getElementById('target-lang');
+    const translateBtn = document.getElementById('translate-btn');
+    const clearBtn = document.getElementById('clear-source');
+    const voiceBtn = document.getElementById('voice-input');
+    const copyBtn = document.getElementById('copy-translation');
+    const speakBtn = document.getElementById('speak-translation');
+    const swapBtn = document.getElementById('swap-languages');
+    
+    const languageFlags = {
+        'auto': '🔍', 'en': '🇺🇸', 'es': '🇪🇸', 'fr': '🇫🇷', 'de': '🇩🇪', 
+        'it': '🇮🇹', 'pt': '🇵🇹', 'ru': '🇷🇺', 'ja': '🇯🇵', 'ko': '🇰🇷', 
+        'zh': '🇨🇳', 'ar': '🇸🇦', 'hi': '🇮🇳'
+    };
+    
+    const languageNames = {
+        'auto': 'Detect', 'en': 'English', 'es': 'Spanish', 'fr': 'French', 
+        'de': 'German', 'it': 'Italian', 'pt': 'Portuguese', 'ru': 'Russian', 
+        'ja': 'Japanese', 'ko': 'Korean', 'zh': 'Chinese', 'ar': 'Arabic', 'hi': 'Hindi'
+    };
+    
+    // Update language display
+    function updateLanguageDisplay() {
+        const sourceCode = sourceLang.value;
+        const targetCode = targetLang.value;
+        
+        document.querySelector('.translate-panel:first-child .lang-flag').textContent = languageFlags[sourceCode];
+        document.querySelector('.translate-panel:first-child .panel-title span:last-child').textContent = languageNames[sourceCode];
+        
+        document.querySelector('.translate-panel:last-child .lang-flag').textContent = languageFlags[targetCode];
+        document.querySelector('.translate-panel:last-child .panel-title span:last-child').textContent = languageNames[targetCode];
+    }
+    
+    // Translate text
+    async function translateText() {
+        const text = sourceText.value.trim();
+        if (!text) return;
+        
+        const source = sourceLang.value;
+        const target = targetLang.value;
+        
+        targetText.style.color = '#667eea';
+        targetText.textContent = 'Translating...';
+        translateBtn.disabled = true;
+        translateBtn.innerHTML = `
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+                <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                <line x1="15" y1="9" x2="15.01" y2="9"></line>
+            </svg>
+            Translating...
+        `;
+        
+        try {
+            const response = await fetch('/api/translate/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                    // 'X-CSRFToken': getCSRFToken() // Removed CSRF token
+                },
+                body: JSON.stringify({
+                    text: text,
+                    source: source === 'auto' ? null : source,
+                    target: target
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Translation failed');
+            }
+            
+            const data = await response.json();
+            targetText.style.color = '#1f2937';
+            targetText.textContent = data.translatedText;
+            
+            // Update source language if auto-detected
+            if (source === 'auto' && data.detectedSourceLanguage) {
+                sourceLang.value = data.detectedSourceLanguage;
+                updateLanguageDisplay();
+            }
+            
+        } catch (error) {
+            console.error('Translation error:', error);
+            targetText.style.color = '#ef4444';
+            targetText.textContent = 'Translation failed. Please try again.';
+        } finally {
+            translateBtn.disabled = false;
+            translateBtn.innerHTML = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M8 3l4 8 4-8M8 21l4-8 4 8"></path>
+                </svg>
+                Translate
+            `;
+        }
+    }
+    
+    // Swap languages
+    function swapLanguages() {
+        const sourceValue = sourceLang.value;
+        const targetValue = targetLang.value;
+        
+        sourceLang.value = targetValue;
+        targetLang.value = sourceValue;
+        
+        const sourceTextValue = sourceText.value;
+        const targetTextValue = targetText.textContent;
+        
+        sourceText.value = targetTextValue;
+        targetText.textContent = sourceTextValue;
+        
+        updateLanguageDisplay();
+    }
+    
+    // Clear source text
+    function clearSource() {
+        sourceText.value = '';
+        targetText.textContent = 'Translation will appear here...';
+        targetText.style.color = '#6b7280';
+    }
+    
+    // Copy translation
+    function copyTranslation() {
+        const text = targetText.textContent;
+        if (text && !text.includes('Translation will appear here')) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = `
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20,6 9,17 4,12"></polyline>
+                    </svg>
+                    Copied!
+                `;
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                }, 2000);
+            });
+        }
+    }
+    
+    // Speak translation
+    function speakTranslation() {
+        const text = targetText.textContent;
+        const targetCode = targetLang.value;
+        
+        if (text && !text.includes('Translation will appear here')) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = targetCode;
+            utterance.rate = 0.9;
+            utterance.pitch = 1;
+            utterance.volume = 0.8;
+            speechSynthesis.speak(utterance);
+        }
+    }
+    
+    // Voice input
+    function startVoiceInput() {
+        if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+            alert('Speech recognition is not supported in this browser');
+            return;
+        }
+        
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+        
+        voiceBtn.innerHTML = `
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="6" y="4" width="4" height="16"></rect>
+                <path d="M4 7v6a6 6 0 0 0 12 0V7"></path>
+            </svg>
+            Listening...
+        `;
+        voiceBtn.disabled = true;
+        
+        recognition.lang = sourceLang.value === 'auto' ? 'en' : sourceLang.value;
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            sourceText.value = transcript;
+            translateText();
+        };
+        
+        recognition.onerror = (event) => {
+            console.error('Speech recognition error:', event.error);
+            alert(`Voice input error: ${event.error}`);
+        };
+        
+        recognition.onend = () => {
+            voiceBtn.innerHTML = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                </svg>
+                Voice
+            `;
+            voiceBtn.disabled = false;
+        };
+        
+        recognition.start();
+    }
+    
+    // Get CSRF token
+    function getCSRFToken() {
+        return document.querySelector('[name=csrfmiddlewaretoken]')?.value || 
+               document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    }
+    
+    // Event listeners
+    translateBtn.addEventListener('click', translateText);
+    clearBtn.addEventListener('click', clearSource);
+    voiceBtn.addEventListener('click', startVoiceInput);
+    copyBtn.addEventListener('click', copyTranslation);
+    speakBtn.addEventListener('click', speakTranslation);
+    swapBtn.addEventListener('click', swapLanguages);
+    
+    sourceLang.addEventListener('change', updateLanguageDisplay);
+    targetLang.addEventListener('change', updateLanguageDisplay);
+    
+    // Auto-translate on Enter
+    sourceText.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && e.ctrlKey) {
+            e.preventDefault();
+            translateText();
+        }
+    });
+    
+    // Initialize
+    updateLanguageDisplay();
+});
+</script>
+{% endblock %}

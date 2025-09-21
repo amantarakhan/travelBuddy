@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
+from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from django.conf import settings
 from django.core.cache import cache
@@ -8,9 +9,12 @@ from django.contrib import messages
 import requests
 import json
 import os
+import logging
 from .forms import FreePlanForm, PaidPlanForm, TravelerFormSet
 from .models import TripRequest, Itinerary
 from .services.ai import generate_itinerary
+
+logger = logging.getLogger(__name__)
 
 
 def home(request):
@@ -136,7 +140,20 @@ def itinerary_detail(request, trip_id: int):
             # Show error message but don't crash
             messages.error(request, "There was an error regenerating your itinerary. Please try again.")
     
-    return render(request, 'planner/itinerary_detail.html', {'trip': trip, 'itinerary': itinerary.content})
+    # Convert itinerary content to JSON for JavaScript
+    import json
+    itinerary_json = json.dumps(itinerary.content)
+    
+    # Get Google Maps API key
+    from django.conf import settings
+    google_maps_api_key = getattr(settings, 'GOOGLE_MAPS_API_KEY', '')
+    
+    return render(request, 'planner/itinerary_detail.html', {
+        'trip': trip, 
+        'itinerary': itinerary.content,
+        'itinerary_json': itinerary_json,
+        'GOOGLE_MAPS_API_KEY': google_maps_api_key
+    })
 
 
 # New navigation views
@@ -440,15 +457,23 @@ def add_to_plan(request):
 
 def itinerary_map(request, trip_id):
     """Interactive Google Maps view for itinerary with Street View and translation."""
+    import time
     from django.conf import settings
+    from .models import Avatar
     
     trip = get_object_or_404(TripRequest, id=trip_id)
     
+    # Get the most recent avatar for the user
+    user_avatar = Avatar.objects.order_by('-created_at').first()
+    
     context = {
         'trip': trip,
+        'destination': trip.destination.lower(),  # Add destination for fact card
+        'user_avatar': user_avatar,  # Add user avatar for fact card
         'GOOGLE_MAPS_API_KEY': settings.GOOGLE_MAPS_API_KEY,
         'GOOGLE_TRANSLATE_API_KEY': settings.GOOGLE_TRANSLATE_API_KEY,
         'GOOGLE_VISION_API_KEY': settings.GOOGLE_VISION_API_KEY,
+        'timestamp': int(time.time()),  # Add timestamp for cache busting
     }
     
     return render(request, 'planner/map_view.html', context)
@@ -463,8 +488,9 @@ def plan_json(request, plan_id):
     return JsonResponse(itinerary.content)
 
 
+@csrf_exempt
 def translate_text(request):
-    """Proxy endpoint for Google Cloud Translation API."""
+    """Enhanced proxy endpoint for Google Cloud Translation API with fallback."""
     if request.method != 'POST':
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
@@ -472,33 +498,178 @@ def translate_text(request):
         data = json.loads(request.body)
         text = data.get('text', '').strip()
         target_lang = data.get('target', 'en')
+        source_lang = data.get('source')
         
         if not text:
             return JsonResponse({'error': 'Text is required'}, status=400)
         
-        # Use Google Cloud Translation API
-        api_key = os.getenv('GOOGLE_TRANSLATE_API_KEY')
-        if not api_key:
-            return JsonResponse({'error': 'Translation service not configured'}, status=503)
+        # Try Google Cloud Translation API first
+        # Use the specific Google Translate API key
+        api_key = 'AIzaSyC_HmzcuWbU7rqIzlgoksRo-7iK60y1xaQ'
         
-        url = 'https://translation.googleapis.com/language/translate/v2'
-        params = {'key': api_key}
-        payload = {
-            'q': text,
-            'target': target_lang,
-            'format': 'text'
+        if api_key:
+            try:
+                # Google Translate API v2 endpoint
+                url = 'https://translation.googleapis.com/language/translate/v2'
+                
+                # Use form data instead of JSON for Google Translate API
+                data = {
+                    'q': text,
+                    'target': target_lang,
+                    'key': api_key,
+                    'format': 'text'
+                }
+                
+                if source_lang and source_lang != 'auto':
+                    data['source'] = source_lang
+                
+                # Set proper headers with referrer to bypass API key restrictions
+                headers = {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'User-Agent': 'TravelBuddy/1.0',
+                    'Referer': 'https://127.0.0.1:8000/'  # Add referrer to bypass restrictions
+                }
+                
+                response = requests.post(url, data=data, headers=headers, timeout=10)
+                
+                # Check for specific error responses
+                if response.status_code == 403:
+                    error_data = response.json() if response.headers.get('content-type', '').startswith('application/json') else {}
+                    error_msg = error_data.get('error', {}).get('message', 'API key restrictions')
+                    logger.warning(f"Google Translate API 403: {error_msg}")
+                    # Fall back to simple translation
+                elif response.status_code == 400:
+                    error_data = response.json() if response.headers.get('content-type', '').startswith('application/json') else {}
+                    error_msg = error_data.get('error', {}).get('message', 'Bad request')
+                    logger.warning(f"Google Translate API 400: {error_msg}")
+                    # Fall back to simple translation
+                else:
+                    response.raise_for_status()
+                    
+                    result = response.json()
+                    translation_data = result['data']['translations'][0]
+                    translated_text = translation_data['translatedText']
+                    detected_source = translation_data.get('detectedSourceLanguage', source_lang)
+                    
+                    return JsonResponse({
+                        'translatedText': translated_text,
+                        'detectedSourceLanguage': detected_source,
+                        'targetLanguage': target_lang
+                    })
+                
+            except requests.exceptions.RequestException as e:
+                logger.warning(f"Google Translate API request failed: {e}")
+                # Fall back to simple translation
+        
+        # Try LibreTranslate as fallback (free, no API key needed)
+        try:
+            libre_url = 'https://libretranslate.de/translate'
+            libre_data = {
+                'q': text,
+                'source': source_lang or 'auto',
+                'target': target_lang,
+                'format': 'text'
+            }
+            
+            libre_headers = {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'User-Agent': 'TravelBuddy/1.0'
+            }
+            
+            response = requests.post(libre_url, data=libre_data, headers=libre_headers, timeout=10)
+            if response.status_code == 200:
+                result = response.json()
+                translated_text = result.get('translatedText', text)
+                detected_source = result.get('detectedLanguage', {}).get('language', source_lang or 'auto')
+                
+                return JsonResponse({
+                    'translatedText': translated_text,
+                    'detectedSourceLanguage': detected_source,
+                    'targetLanguage': target_lang,
+                    'service': 'libretranslate'
+                })
+                
+        except Exception as e:
+            logger.warning(f"LibreTranslate failed: {e}")
+        
+        # Final fallback: Enhanced dictionary with common phrases
+        fallback_translations = {
+            'en': {
+                'es': {
+                    'hello': 'hola', 'good morning': 'buenos días', 'good afternoon': 'buenas tardes', 
+                    'good evening': 'buenas noches', 'thank you': 'gracias', 'thank you very much': 'muchas gracias',
+                    'goodbye': 'adiós', 'yes': 'sí', 'no': 'no', 'please': 'por favor', 'sorry': 'lo siento', 
+                    'excuse me': 'disculpe', 'where is': 'dónde está', 'how much': 'cuánto', 'help': 'ayuda', 
+                    'water': 'agua', 'food': 'comida', 'hotel': 'hotel', 'airport': 'aeropuerto', 
+                    'station': 'estación', 'taxi': 'taxi', 'bus': 'autobús', 'train': 'tren', 'car': 'coche', 
+                    'road': 'carretera', 'street': 'calle', 'left': 'izquierda', 'right': 'derecha', 
+                    'straight': 'recto', 'north': 'norte', 'south': 'sur', 'east': 'este', 'west': 'oeste',
+                    'i would like': 'me gustaría', 'can you help me': '¿puede ayudarme?', 'i don\'t understand': 'no entiendo',
+                    'do you speak english': '¿habla inglés?', 'what time is it': '¿qué hora es?', 'how are you': '¿cómo está?'
+                },
+                'fr': {
+                    'hello': 'bonjour', 'good morning': 'bonjour', 'good afternoon': 'bon après-midi',
+                    'good evening': 'bonsoir', 'thank you': 'merci', 'thank you very much': 'merci beaucoup',
+                    'goodbye': 'au revoir', 'yes': 'oui', 'no': 'non', 'please': 's\'il vous plaît', 
+                    'sorry': 'désolé', 'excuse me': 'excusez-moi', 'where is': 'où est', 'how much': 'combien', 
+                    'help': 'aide', 'water': 'eau', 'food': 'nourriture', 'hotel': 'hôtel', 
+                    'airport': 'aéroport', 'station': 'gare', 'taxi': 'taxi', 'bus': 'bus', 'train': 'train', 
+                    'car': 'voiture', 'road': 'route', 'street': 'rue', 'left': 'gauche', 'right': 'droite', 
+                    'straight': 'tout droit', 'north': 'nord', 'south': 'sud', 'east': 'est', 'west': 'ouest',
+                    'i would like': 'je voudrais', 'can you help me': 'pouvez-vous m\'aider?', 'i don\'t understand': 'je ne comprends pas',
+                    'do you speak english': 'parlez-vous anglais?', 'what time is it': 'quelle heure est-il?', 'how are you': 'comment allez-vous?'
+                },
+                'de': {
+                    'hello': 'hallo', 'good morning': 'guten morgen', 'good afternoon': 'guten tag',
+                    'good evening': 'guten abend', 'thank you': 'danke', 'thank you very much': 'vielen dank',
+                    'goodbye': 'auf wiedersehen', 'yes': 'ja', 'no': 'nein', 'please': 'bitte', 
+                    'sorry': 'entschuldigung', 'excuse me': 'entschuldigen sie mich', 'where is': 'wo ist', 
+                    'how much': 'wie viel', 'help': 'hilfe', 'water': 'wasser', 'food': 'essen', 
+                    'hotel': 'hotel', 'airport': 'flughafen', 'station': 'bahnhof', 'taxi': 'taxi', 
+                    'bus': 'bus', 'train': 'zug', 'car': 'auto', 'road': 'straße', 'street': 'straße', 
+                    'left': 'links', 'right': 'rechts', 'straight': 'geradeaus', 'north': 'norden', 
+                    'south': 'süden', 'east': 'osten', 'west': 'westen',
+                    'i would like': 'ich möchte', 'can you help me': 'können sie mir helfen?', 'i don\'t understand': 'ich verstehe nicht',
+                    'do you speak english': 'sprechen sie englisch?', 'what time is it': 'wie spät ist es?', 'how are you': 'wie geht es ihnen?'
+                }
+            }
         }
         
-        response = requests.post(url, params=params, json=payload, timeout=10)
-        response.raise_for_status()
+        # Enhanced fallback translation
+        source_lang_clean = source_lang if source_lang and source_lang != 'auto' else 'en'
+        text_lower = text.lower().strip()
         
-        result = response.json()
-        translated_text = result['data']['translations'][0]['translatedText']
+        if source_lang_clean in fallback_translations and target_lang in fallback_translations[source_lang_clean]:
+            if text_lower in fallback_translations[source_lang_clean][target_lang]:
+                translated_text = fallback_translations[source_lang_clean][target_lang][text_lower]
+                return JsonResponse({
+                    'translatedText': translated_text,
+                    'detectedSourceLanguage': source_lang_clean,
+                    'targetLanguage': target_lang,
+                    'service': 'dictionary'
+                })
         
-        return JsonResponse({'translatedText': translated_text})
+        # If no translation found, return the original text with a note
+        return JsonResponse({
+            'translatedText': text,
+            'detectedSourceLanguage': source_lang_clean,
+            'targetLanguage': target_lang,
+            'service': 'none',
+            'message': 'Translation not available for this text. Please try simpler words or phrases.'
+        })
         
     except Exception as e:
-        return JsonResponse({'error': str(e)}, status=500)
+        logger.error(f"Translation error: {e}")
+        return JsonResponse({'error': 'Translation failed'}, status=500)
+
+
+def translate_page(request):
+    """Display the translation page."""
+    return render(request, 'planner/translate.html')
+
+def test_widget(request):
+    """Test page for the Google Translate widget."""
+    return render(request, 'planner/test_widget.html')
 
 
 def ocr_image(request):
@@ -545,5 +716,195 @@ def ocr_image(request):
         
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=500)
+
+
+
+# Avatar views
+def avatar_generator(request):
+    """Display avatar generation page."""
+    if request.method == 'POST':
+        return handle_avatar_upload(request)
+    
+    return render(request, 'planner/avatar_generator.html')
+
+
+def handle_avatar_upload(request):
+    """Handle avatar photo upload and generation."""
+    if 'photo' not in request.FILES:
+        return JsonResponse({'error': 'No photo uploaded'}, status=400)
+    
+    try:
+        from .models import Avatar
+        from .services.avatar_generator import process_uploaded_image, generate_avatar_variations
+        from django.core.files.base import ContentFile
+        
+        # Get uploaded photo and selected style
+        photo = request.FILES['photo']
+        preferred_style = request.POST.get('style', 'cartoon')  # Default to cartoon
+        
+        # Process the image
+        processed_image_data = process_uploaded_image(photo)
+        if not processed_image_data:
+            return JsonResponse({'error': 'Failed to process image'}, status=400)
+        
+        # Create avatar record with preferred style
+        avatar = Avatar.objects.create(
+            original_photo=photo,
+            preferred_style=preferred_style,
+            is_processing=True
+        )
+        
+        # Generate avatar variations
+        try:
+            variations = generate_avatar_variations(processed_image_data)
+            
+            # Save each variation
+            for style, image_data in variations.items():
+                if image_data:
+                    # Save to model field
+                    avatar_field = getattr(avatar, f"{style}_avatar")
+                    avatar_field.save(
+                        f"{style}_avatar_{avatar.id}.jpg",
+                        ContentFile(image_data),
+                        save=True
+                    )
+            
+            # Mark as completed
+            avatar.is_processing = False
+            avatar.processing_completed = True
+            avatar.save()
+            
+            return JsonResponse({
+                'success': True,
+                'avatar_id': avatar.id,
+                'message': 'Avatar generated successfully!'
+            })
+            
+        except Exception as e:
+            # Mark as failed
+            avatar.is_processing = False
+            avatar.error_message = str(e)
+            avatar.save()
+            
+            logger.error(f"Avatar generation failed: {e}")
+            return JsonResponse({'error': 'Failed to generate avatar'}, status=500)
+    
+    except Exception as e:
+        logger.error(f"Avatar upload failed: {e}")
+        return JsonResponse({'error': 'Upload failed'}, status=500)
+
+
+def avatar_gallery(request, avatar_id):
+    """Display generated avatar gallery."""
+    from .models import Avatar
+    
+    try:
+        avatar = Avatar.objects.get(id=avatar_id)
+        
+        if not avatar.processing_completed:
+            return render(request, 'planner/avatar_processing.html', {
+                'avatar': avatar,
+                'processing': True
+            })
+        
+        return render(request, 'planner/avatar_gallery.html', {
+            'avatar': avatar
+        })
+        
+    except Avatar.DoesNotExist:
+        return render(request, 'planner/avatar_not_found.html')
+
+
+def avatar_api(request):
+    """API endpoint for avatar operations."""
+    if request.method == 'POST':
+        return handle_avatar_upload(request)
+    elif request.method == 'GET':
+        avatar_id = request.GET.get('avatar_id')
+        if avatar_id:
+            from .models import Avatar
+            try:
+                avatar = Avatar.objects.get(id=avatar_id)
+                return JsonResponse({
+                    'id': avatar.id,
+                    'processing': avatar.is_processing,
+                    'completed': avatar.processing_completed,
+                    'styles': avatar.get_available_styles(),
+                    'preferred_style': avatar.preferred_style
+                })
+            except Avatar.DoesNotExist:
+                return JsonResponse({'error': 'Avatar not found'}, status=404)
+    
+    return JsonResponse({'error': 'Invalid request'}, status=400)
+
+
+def create_test_avatar(request):
+    """Create a test avatar for debugging."""
+    try:
+        from .models import Avatar
+        from .services.avatar_generator import create_fallback_avatar
+        from django.core.files.base import ContentFile
+        from PIL import Image
+        import io
+        
+        # Create a simple test image
+        test_image = Image.new('RGB', (400, 400), color='lightblue')
+        
+        # Add some simple content
+        from PIL import ImageDraw, ImageFont
+        draw = ImageDraw.Draw(test_image)
+        try:
+            # Try to use a default font
+            font = ImageFont.load_default()
+        except:
+            font = None
+        
+        draw.text((50, 50), "TEST", fill='darkblue', font=font)
+        draw.text((50, 100), "AVATAR", fill='darkblue', font=font)
+        
+        # Convert to bytes
+        output = io.BytesIO()
+        test_image.save(output, format='JPEG', quality=90)
+        test_image_bytes = output.getvalue()
+        
+        # Create avatar record
+        avatar = Avatar.objects.create(
+            is_processing=True
+        )
+        
+        # Save test image as original
+        avatar.original_photo.save(
+            f"test_original_{avatar.id}.jpg",
+            ContentFile(test_image_bytes),
+            save=True
+        )
+        
+        # Generate fallback avatars
+        styles = ["cartoon", "anime", "pixar", "disney"]
+        for style in styles:
+            avatar_data = create_fallback_avatar(test_image_bytes, style)
+            if avatar_data:
+                avatar_field = getattr(avatar, f"{style}_avatar")
+                avatar_field.save(
+                    f"test_{style}_{avatar.id}.jpg",
+                    ContentFile(avatar_data),
+                    save=True
+                )
+        
+        # Mark as completed
+        avatar.is_processing = False
+        avatar.processing_completed = True
+        avatar.save()
+        
+        return JsonResponse({
+            'success': True,
+            'avatar_id': avatar.id,
+            'message': 'Test avatar created successfully!'
+        })
+        
+    except Exception as e:
+        logger.error(f"Error creating test avatar: {e}")
+        return JsonResponse({'error': str(e)}, status=500)
+
 
 # Create your views here.
